@@ -1,6 +1,4 @@
-# RSP Version 1 Specification (latest)
-
-This is version `1` of the RSP protocol. Details on its purpose, versioning, and more, can be found in [this page](Home). It is recommended you read what it before continuing here.
+This is the latest version of the RSP protocol: version `1`. Details on its purpose, versioning, and more, can be found in [this page](Home). It is recommended you read what it before continuing here.
 
 ## Summary
 
