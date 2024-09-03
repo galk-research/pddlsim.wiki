@@ -1,6 +1,7 @@
 PDDLSIM uses [PDM](https://pdm-project.org) as its primary build tool and dependency manager. To work on PDDLSIM, it is recommended, but not strictly required you use it, while developing PDDLSIM. [PDM-Backend](https://backend.pdm-project.org/) is PDDLSIM's build backend, and PDM is also used to specify development dependencies (via [`tool.pdm.dev-dependencies`](https://pdm-project.org/latest/usage/dependency/#add-development-only-dependencies)), that need to be installed for performing various development related tasks, e.g. running tests with [`pytest`](https://docs.pytest.org/), formatting code with [Black](https://github.com/psf/black), etc.
 
-**Note:** If you've worked with ``pyproject.toml`` based projects before, you might not need to read this. Simply make sure you look at the ``pyproject.toml`` file, and install using your tool of choice all of the dependencies you need, including possibly manually installing the development dependencies.
+> [!NOTE]
+> If you've worked with ``pyproject.toml`` based projects before, you might not need to read this. Simply make sure you look at the ``pyproject.toml`` file, and install using your tool of choice all of the dependencies you need, including possibly manually installing the development dependencies.
 
 # Developing with PDM
 
@@ -18,7 +19,8 @@ pdm venv activate
 
 And run the command.
 
-**Note:** Just running the command above **doesn't** activate the Virtual Environment. You must take the text output by the command above, and run that, in your shell, to activate it.
+> [!IMPORTANT]
+> Just running the command above **doesn't** activate the Virtual Environment. You must take the text output by the command above, and run that, in your shell, to activate it.
 
 You will now be inside the Virtual Environment, which is currently *empty*. To install *all* of PDDLSIM's dependencies, *including development-related* ones, such that PDDLSIM is in editable mode, run:
 
@@ -38,7 +40,8 @@ By *manual* installation, we mean: reading PDDLSIM's `pyproject.toml` file, goin
 
 In the following example, we will use [pip](https://pip.pypa.io/), the de-facto standard for Python package management. We assume a sufficient version of pip, with PEP 621 support, is already installed, and *do not* detail the creation of a Virtual Environment. For creating a Virtual Environment, see [this](https://packaging.python.org/en/latest/tutorials/installing-packages/#optionally-create-a-virtual-environment).
 
-**Warning**: If you continue without creating a Virtual Environment, you will need either root access, for a global install, or will have to use the ``--user``. Either way, pip will install the dependencies globally. This is likely *not* what you want.
+> [!WARNING]
+> If you continue without creating a Virtual Environment, you will need either root access, for a global install, or will have to use the ``--user``. Either way, pip will install the dependencies globally. This is likely *not* what you want.
 
 First, we will install the required dependencies, **without** any development dependencies, in our environment by running:
 

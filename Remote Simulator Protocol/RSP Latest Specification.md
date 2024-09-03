@@ -1,8 +1,31 @@
-This is the latest version of the RSP protocol: version `1`. Details on its purpose, versioning, and more, can be found in [this page](Home). It is recommended you read what it before continuing here.
+This is the latest version of the RSP (Remote Simulator Protocol) protocol: version `1`. Details on its purpose, versioning, and more, can be found in [this page](Home). It is recommended you read what it before continuing here.
 
 ## Summary
 
+The RSP protocol allows for the communication between two entities: a "simulator", simulating a set PDDL domain-problem pair, and an agent, which will interact with said domain-problem pair, to "solve" it. This communication is described semi-abstractly, such that messages has a specific serialization format and structure, but the underlying communication channel is unspecified. In practice, RSP will generally be used over a transport such as [TCP](https://en.wikipedia.org/wiki/Transmission_Control_Protocol), [HTTP](https://en.wikipedia.org/wiki/HTTP), [HTTPS](https://en.wikipedia.org/wiki/HTTPS), [QUIC](https://en.wikipedia.org/wiki/QUIC), etc. In all of these cases, RSP can also be locally, via `localhost` and the like.
+
+Communication is achieved by the simulator and agent exchanging "messages" with each other. Each message has a string "type", to identify it, and a "payload", which many contain any data, according to its type. Messages are sent using [CBOR](https://cbor.io/), and are described here using [CDDL](https://datatracker.ietf.org/doc/rfc8610/).
+
+RSP is a request-response oriented protocol, where almost all messages are either requests, from the agent, or responses, from the simulator. The agent cannot send a request while another is being dealt with. This makes the implementation of it extremely simple and foolproof.
+
+In RSP, there are two main phases:
+
+- [Session setup](#session-setup-invariant), which is guaranteed to not change between protocol versions.
+- [Session operation](#session-operation), which may look very different depending on the protocol version.
+
+Throughout session operation, most agent requests can be thought of as accessing ["services"](#services) relating to simulation, the simulator offers. For example:
+
+- [Problem setup](#problem-setup), to access the domain-problem pair's definition
+- [Get grounded actions](#get-grounded-actions), to see which grounded actions an agent may perform in the environment's current state
+- [Perform grounded action](#perform-grounded-actions), for sending the simulator the action the agent would like to perform in the current state
+- And others.
+
+Once the agent solves the domain-problem pair, or should simulation stop due to any other reason, a [termination message](#termination-messages-invariant) may be sent. These can be sent at any time, by the agent, or the simulator, according to the type of termination message, and are therefore not requests/responses.
+
 ### Example
+
+> [!NOTE]
+> You many benefit from first reading some parts of the [full specification](#specification), as otherwise some parts here *may* not make sense.
 
 Consider an example problem, with the following PDDL domain:
 
@@ -280,7 +303,7 @@ goal = text
 
 Every `goal` text should be a valid "condition" structure in the PPDDL-like language PDDLSIM uses. A condition is essentially an action precondition, without equality constraints, and is grounded.
 
-###### Performing grounded actions
+###### Perform grounded actions
 
 For the agent to perform a grounded action, it must send a `perform-grounded-action` request, with the following payload:
 
