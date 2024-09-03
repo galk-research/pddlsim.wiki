@@ -16,7 +16,7 @@ pip install pddlsim
 
 ## Usage
 
-Articles on *using* PDDLSIM are available here.
+A guide on using PDDLSIM for simulating domain-problem pairs, and creating agents exists in the wiki. To begin following it, see [Usage/Getting Started]
 
 ## Contribution
 
