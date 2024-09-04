@@ -13,7 +13,7 @@ In RSP, there are two main phases:
 - [Session setup](#session-setup-invariant), which is guaranteed to not change between protocol versions.
 - [Session operation](#session-operation), which may look very different depending on the protocol version.
 
-Throughout session operation, most agent requests can be thought of as accessing ["services"](#services) relating to simulation, the simulator offers. For example:
+Throughout session operation, agents send requests to observe and interact with their environment. For example:
 
 - [Problem setup](#problem-setup), to access the domain-problem pair's definition
 - [Get grounded actions](#get-grounded-actions), to see which grounded actions an agent may perform in the environment's current state
@@ -202,9 +202,7 @@ We should now close the communication channel.
 
 ## Specification
 
-### Session phases and messages
-
-#### Messages (invariant)
+### Messages (invariant)
 
 The "Remote Simulator Protocol" (henceforth, "RSP") facilitates communication over a TCP connection between an agent and a simulator, for running a simulation session. Messages are written in [CBOR](https://cbor.io/) and are unframed, as CBOR is self-delimiting. Throughout the specification, messages will be presented using CBOR's [Concise Data Description Language (CDDL)](https://datatracker.ietf.org/doc/rfc8610/).
 
@@ -219,7 +217,7 @@ message = {
 
 When different kinds of messages will be introduced in the following sections, their `type` and their `payload` will both be detailed. Almost all messages are either a request, or a response, such that an agent may only send requests, and a simulator, only responses. Message types are unique. Types used for requests and responses, will be of the form `<PREFIX>-request`, or `<PREFIX>-response` respectively. `<PREFIX>` may be used to identify both of the derived types. For example, when we want to refer to the `perception-request` message type, we may refer to it as the `perception` *request*. The only messages without this kind of suffixing, are termination messages, which may be sent at any time, so either party must always be available to handle them. Despite this, for any given message type, the payload will *always* be uniquely determined.
 
-#### Session setup (invariant)
+### Session setup (invariant)
 
 Once the communication channel is set up, the agent must send a `session-setup` request, with the following payload:
 
@@ -237,15 +235,11 @@ session-setup-response = bool
 
 where assuming the simulator supports communication with this version, the payload is `true`, and `false` otherwise. When the payload is `false`, communcation should be terminated, similarly to a [termination message](#termination-messages-invariant).
 
-#### Session operation
+### Session operation
 
 After [session setup](#session-setup-invariant), the simulation has officialy begun. Session operation is the final stage of an RSP session, and where the bulk of its time is spent. In this phase, an agent may use a set of provided "services", and advance the simulation by performing grounded actions. All of this, using RSP requests.
 
-##### Services
-
-"Services" is a collective name for requests that do not change the simulators external state. They may provide information on current and previous environment states, provide utilities for agent operation, and more.
-
-###### Problem setup
+#### Problem setup
 
 To receive the initial setup of the decision-making problem, alongside its unchanging domain, the agent can use a `problem-setup` request, with a `null` payload. The `problem-setup` response from the simulator will have the following payload:
 
@@ -258,7 +252,7 @@ problem-setup-response = {
 
 where `domain` and `problem` are both in the PPDDL-like language PDDLSIM uses, but without any revealable information (`:reveal`). If the simulator does not however support said version, a `session-termination` message should be sent instead, with the `reason` field being undefined.
 
-###### Perception
+#### Perception
 
 The `perception` request allows an agent to get from the simulator the information it perceives in the current state, which is some fraction of the full simulated state, as some information may be hidden. It has a `null` payload. The `perception` response from the simulator must have this payload:
 
@@ -274,7 +268,7 @@ predicate-name = text
 
 Essentially, the returned information is information on all tuples of objects which satisfy a given predicate, for all predicates. For example, given state `(west a b), (east b a)`, assuming all information should be known to the agent, the resulting payload would be `{"west" => [["a", "b"]], "east" => [["b", "a"]]}`.
 
-###### Get grounded actions
+#### Get grounded actions
 
 The `get-grounded-actions` request allows the agent to receive the valid grounded actions it can perform in state, assuming the agent should be aware of them. Grounded actions relying on hidden information will not be shown. This request has a `null` payload. The `get-grounded-actions` response from the simulator has the following payload:
 
@@ -288,7 +282,7 @@ grounded-action = {
 object = text
 ```
 
-###### Goal tracking
+#### Goal tracking
 
 The `goals` request allows the agent to receive information on which goals of the problem it has reached, and which, it has yet to reach. This request has a `null` payload. The `goals` response from the simulator has the following payload:
 
@@ -303,7 +297,7 @@ goal = text
 
 Every `goal` text should be a valid "condition" structure in the PPDDL-like language PDDLSIM uses. A condition is essentially an action precondition, without equality constraints, and is grounded.
 
-###### Perform grounded actions
+#### Perform grounded actions
 
 For the agent to perform a grounded action, it must send a `perform-grounded-action` request, with the following payload:
 
@@ -329,15 +323,15 @@ where `effect-index` is the index of the resulting effect of the action. This is
 
 If the grounded action instead *did* solve the problem, a `simulation-termination` message will be sent by the simulator. the `reason` field is not constrained by this specification.
 
-#### Termination messages (invariant)
+### Termination messages (invariant)
 
 The following messages messages all terminate the session. They are noncontextual, and so may be sent no matter the context, no matter the time.
 
-##### Give up
+#### Give up
 
 A message of type `give-up` may be sent by the *agent* to indicate it has given up on solving the session problem. This message has a `null` payload.
 
-##### Internal error
+#### Internal error
 
 A message of type `error` must be sent to indicate the session may not continue due to some error, which may originate from the sender, or from invalid data sent by receiver. The sesssion then must be terminated. This message has the following payload:
 
@@ -348,7 +342,7 @@ error = {
 }
 ```
 
-##### Simulation termination
+#### Simulation termination
 
 A message of type `simulation-termination` may be sent by the *simulator* to indicate it is forcibly terminating the simulation. This may be done for any reason, and especially once the goal of a problem is reached (see [Peforming grounded actions]). This message has the following payload:
 
