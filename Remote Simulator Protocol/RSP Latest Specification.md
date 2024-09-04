@@ -58,17 +58,16 @@ We will first request a session setup, with the following request:
 ```cddl
 {
     type: "session-setup-request",
-    payload: { 1 => 0 },
+    payload: 1,
 }
 ```
 
-
-Note the payload of this request. We support communication via major version `1`, requiring at least the `0` minor version to be used. The simulator supports this minimum version, and so will then give a `session-setup` response accordingly:
+Note the payload of this request. The simulator supports this version, and so will then give a `session-setup` response accordingly:
 
 ```cddl
 {
     type: "session-setup-response",
-    payload: 1,
+    payload: true,
 }
 ```
 
@@ -230,7 +229,9 @@ supported-version = uint
 essentially, the payload should be the protocol version this agent supports communication with. Upon receiving this information, it should send a `session-setup` response, with the following payload:
 
 ```
-session-setup-response = bool
+session-setup-response = is-version-supported
+
+is-version-supported = bool
 ```
 
 where assuming the simulator supports communication with this version, the payload is `true`, and `false` otherwise. When the payload is `false`, communcation should be terminated, similarly to a [termination message](#termination-messages-invariant).
