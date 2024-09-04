@@ -30,7 +30,7 @@ Once the agent solves the domain-problem pair, or should simulation stop due to 
 Consider an example problem, with the following PDDL domain:
 
 ```pddl
-(define (domain simple-domain)
+(define (domain simple-world)
         (:predicates (at ?location) (reachable ?a ?b))
         (:action move
             :parameters (?from ?to)
@@ -43,7 +43,7 @@ And a PDDL instance for it:
 
 ```pddl
 (define (problem simple-instance)
-        (:domain simple-domain)
+        (:domain simple-world)
         (:objects ?a ?b ?c)
         (:init (at ?a)
                 (reachable ?a ?b)
@@ -88,7 +88,7 @@ The simulator will respond by returning the PDDL strings used to simulate the pr
     type: "problem-setup-response",
     payload: {
         domain: "
-            (define (domain simple-domain)
+            (define (domain simple-world)
                     (:predicates (at ?location) (reachable ?a ?b))
                     (:action move
                     :parameters (?from ?to)
@@ -98,7 +98,7 @@ The simulator will respond by returning the PDDL strings used to simulate the pr
         ",
         problem: "
             (define (problem simple-instance)
-                    (:domain simple-domain)
+                    (:domain simple-world)
                     (:objects a b c)
                     (:init (at a)
                         (reachable a b)
