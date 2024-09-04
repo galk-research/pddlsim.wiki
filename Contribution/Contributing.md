@@ -14,7 +14,7 @@ Naturally, it may therefore be a good idea to split your contributions into mult
 
 ## Step 2: Understand PDDLSIM's architecture
 
-Depending on your contribution, this step may not be neccessary, but in general, for complex contributions, a good understanding of PDDLSIM's architecture is key. You can learn more about PDDLSIM's architecture on the [Architecture](wiki/Architecture) page. If you need any help, feel free to ask on the [Discussions](https://github.com/galk-research/pddlsim/discussions) page.
+Depending on your contribution, this step may not be neccessary, but in general, for complex contributions, a good understanding of PDDLSIM's architecture is key. You can learn more about PDDLSIM's architecture on the [Architecture](Architecture) page. If you need any help, feel free to ask on the [Discussions](https://github.com/galk-research/pddlsim/discussions) page.
 
 ## Step 3: Fork and clone PDDLSIM
 
@@ -22,7 +22,7 @@ To continue, you will need to fork PDDLSIM on your account, by going to [this pa
 
 ## Step 4: Setup a development environment
 
-The rest of the steps here will assume you have a proper Python development environment setup. This will allow you to run tests, work on the code effectively in your code editor of choice, etc. See [Development Setup](wiki/Development-Setup) for information on setting up a development environment. 
+The rest of the steps here will assume you have a proper Python development environment setup. This will allow you to run tests, work on the code effectively in your code editor of choice, etc. See [Development Setup](Development-Setup) for information on setting up a development environment. 
 
 ## Step 5: Run benchmarks once
 
