@@ -2,7 +2,7 @@ While for some applications, no separation between the simulator and the agent i
 
 ## Specifications
 
-The latest and first version of the protocol is `1`, and its specification is available [here](wiki/RSP-Latest-Specification).
+The latest and first version of the protocol is `1`, and its specification is available [here](RSP-Latest-Specification).
 
 ## Versioning guarantees
 
