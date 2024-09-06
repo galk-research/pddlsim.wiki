@@ -199,6 +199,57 @@ As we have now finished the problem, we simulator will respond with the closing 
 
 We should now close the communication channel.
 
+#### Protocol sequence diagram
+
+For the example above, we can expect a protocol sequence diagram like seen below.
+
+```mermaid
+sequenceDiagram
+    participant Agent
+    participant Simulator
+
+    Agent->>Simulator: session-setup-request: 1
+    activate Simulator
+    Simulator->>Simulator: is_version_supported(): true
+    Simulator-->>Agent: session-setup-response: true
+    deactivate Simulator
+
+    Agent->>Simulator: problem-setup-request
+    activate Simulator
+    Simulator->>Simulator: redact_hidden_info(pair_definition())
+    Simulator-->>Agent: problem-setup-response: {domain: "..", problem: ".."}
+    deactivate Simulator
+
+    Agent->>Simulator: get-grounded-actions-request
+    activate Simulator
+    Simulator->>Simulator: get_grounded_actions()
+    Simulator-->>Agent: get-grounded-actions-response: [{name: "move", grounding: ["a", "b"]}]
+    deactivate Simulator
+
+    Agent->>Simulator: perform-grounded-actions-request: {name: "move", grounding: ["a", "b"]}
+    activate Simulator
+    Simulator->>Simulator: is_possible_grounded_action(..): true
+    Simulator->>Simulator: apply_grounded_action(..)
+    Simulator->>Simulator: is_pair_solved(): false
+    Simulator-->>Agent: perform-grounded-actions-response: 0
+    deactivate Simulator
+
+    Agent->>Simulator: perception-request
+    activate Simulator
+    Simulator->>Simulator: get_facts()
+    Simulator->>Simulator: redact_hidden_facts(..)
+    Simulator-->>Agent: perception-response: {"at": [..], "reachable": [..], "=": [..]}
+    deactivate Simulator
+
+    Agent->>Simulator: perform-grounded-actions-request: {name: "move", grounding: ["b", "c"]}
+    activate Simulator
+    Simulator->>Simulator: is_possible_grounded_action(..): true
+    Simulator->>Simulator: apply_grounded_action(..)
+    Simulator->>Simulator: is_pair_solved(): true
+    Simulator-->>Agent: session-termination: "problem solved"
+    deactivate Simulator
+```
+
 ## Specification
 
 ### Messages (invariant)
