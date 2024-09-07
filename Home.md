@@ -18,4 +18,4 @@ A guide on using PDDLSIM for simulating domain-problem pairs, and creating agent
 
 ## Contributing
 
-For a step-by-step guide to contributing to PDDLSIM, see the [Contributing](Contributing) page.
+For a step-by-step guide to contributing to the PDDLSIM *codebase*, see the [Contributing](Contributing) page. For guidelines on contributing to *this wiki*, see [Writing The Wiki](Writing-The-Wiki).
