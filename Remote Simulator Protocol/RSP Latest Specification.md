@@ -226,12 +226,12 @@ sequenceDiagram
     Simulator-->>Agent: get-grounded-actions-response: [{name: "move", grounding: ["a", "b"]}]
     deactivate Simulator
 
-    Agent->>Simulator: perform-grounded-actions-request: {name: "move", grounding: ["a", "b"]}
+    Agent->>Simulator: perform-grounded-action-request: {name: "move", grounding: ["a", "b"]}
     activate Simulator
     Simulator->>Simulator: is_possible_grounded_action(..): true
     Simulator->>Simulator: apply_grounded_action(..)
     Simulator->>Simulator: is_pair_solved(): false
-    Simulator-->>Agent: perform-grounded-actions-response: 0
+    Simulator-->>Agent: perform-grounded-action-response: 0
     deactivate Simulator
 
     Agent->>Simulator: perception-request
@@ -241,7 +241,7 @@ sequenceDiagram
     Simulator-->>Agent: perception-response: {"at": [..], "reachable": [..], "=": [..]}
     deactivate Simulator
 
-    Agent->>Simulator: perform-grounded-actions-request: {name: "move", grounding: ["b", "c"]}
+    Agent->>Simulator: perform-grounded-action-request: {name: "move", grounding: ["b", "c"]}
     activate Simulator
     Simulator->>Simulator: is_possible_grounded_action(..): true
     Simulator->>Simulator: apply_grounded_action(..)
