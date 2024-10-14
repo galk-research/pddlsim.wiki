@@ -190,18 +190,16 @@ Wait, what? What's this `"="` predicate doing here? While it doesn't appear anyw
 }
 ```
 
-As we have now finished the problem, we simulator will respond with the closing of the session, like so:
+As we have now solved the problem, we simulator will respond with the closing of the session, like so:
 
 ```cddl
 { ; Simulator to agent (termination message)
     type: "session-termination",
-    payload: {
-        reason: "problem solved",
-    },
+    payload: 0
 }
 ```
 
-We should now close the communication channel.
+As we reached the problem's goal, the returned termination reason is the termination code `0`, meaning "Goal reached". See [Simulation termination](#simulation-termination) for more information. We should now close the communication channel.
 
 #### Protocol sequence diagram
 
@@ -403,7 +401,17 @@ error = {
 A message of type `simulation-termination` may be sent by the *simulator* to indicate it is forcibly terminating the simulation. This may be done for any reason, and especially once the goal of a problem is reached (see [Perform grounded action](#perform-grounded-actions)). This message has the following payload:
 
 ```cddl
-simulation-termination = {
-    ? reason: text,
-}
+simulation-termination = termination-reason
+
+termination-reason = termination-reason-code / custom-termination-reason
+
+termination-reason-code = goal-reached-code / give-up-code / timeout-code
+
+goal-reached-code = 0
+give-up-code = 1
+timeout-code = 2
+
+custom-termination-reason = text
 ```
+
+The `termination-reason` can be either an unsigned number, or custom text. The numbers are reserved as codes for agreed-upon termination situations, whereas the text should be used for a custom termination reason.
