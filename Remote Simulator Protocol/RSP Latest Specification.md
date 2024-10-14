@@ -1,4 +1,4 @@
-This is the latest version of the RSP (Remote Simulator Protocol) protocol: version `1`. Details on its purpose, versioning, and more, can be found in [this page](Home). It is recommended you read what it before continuing here.
+This is the latest version of the RSP (Remote Simulator Protocol) protocol: version `1`. For an introduction pertaining to the protocol's purpose, versioning guarantees, etc., see [RSP Introduction](RSP-Introduction). It is recommended you read what it before continuing here.
 
 ## Summary
 
@@ -27,6 +27,10 @@ Once the agent solves the domain-problem pair, or should simulation stop due to 
 > [!NOTE]
 > You many benefit from first reading some parts of the [full specification](#specification), as otherwise some parts here *may* not make sense.
 
+> [!NOTE]
+> Additionally, this section assumes you can read [CDDL](https://datatracker.ietf.org/doc/rfc8610/) well enough to understand the messages being sent.
+> It suffices to say that it mostly looks like JSON, using `;` for comments.
+
 Consider an example problem, with the following PDDL domain:
 
 ```pddl
@@ -53,10 +57,10 @@ And a PDDL instance for it:
 
 Given a simulator loaded with this problem, let's play the role of an agent, interacting with the simulator using the RSP protocol. This agent and simulator will only support communication via protocol version `1`.
 
-We will first request a session setup, with the following request:
+We (agent) will first request a session setup, with the following request:
 
 ```cddl
-{
+{ ; Agent to simulator (request)
     type: "session-setup-request",
     payload: 1,
 }
@@ -65,16 +69,16 @@ We will first request a session setup, with the following request:
 Note the payload of this request. The simulator supports this version, and so will then give a `session-setup` response accordingly:
 
 ```cddl
-{
+{ ; Simulator to agent (response)
     type: "session-setup-response",
     payload: true,
 }
 ```
 
-The simulator, expectedly, chose major version 1. Session operation has now begun. Let's begin by seeing what problem we are actually dealing with (we, the humans, know this, but our hypothetical agent, does not). Thus, we will use the [Session setup](#session-setup-invariant) service, by sending a message like so:
+The simulator, expectedly, chose major version 1. Session operation has now begun. Let's begin by seeing what problem we are actually dealing with. We, the humans, know this, but our hypothetical agent, does not. Thus, we will use the [Session setup](#session-setup-invariant) service, by sending a message like so:
 
 ```cddl
-{
+{ ; Agent to simulator (request)
     type: "problem-setup-request",
     payload: null,
 }
@@ -83,7 +87,7 @@ The simulator, expectedly, chose major version 1. Session operation has now begu
 The simulator will respond by returning the PDDL strings used to simulate the problem. There isn't any hidden information, so the full strings seen above will be returned, like so:
 
 ```cddl
-{
+{ ; Simulator to agent (response)
     type: "problem-setup-response",
     payload: {
         domain: "
@@ -111,7 +115,7 @@ The simulator will respond by returning the PDDL strings used to simulate the pr
 We can now begin to interact with the environment. To better understand our options though, let's first see which grounded actions we may perform, using the `get-grounded-actions-request` message type, sending a message like so:
 
 ```cddl
-{
+{ ; Agent to simulator (request)
     type: "get-grounded-actions-request",
     payload: null
 }
@@ -120,7 +124,7 @@ We can now begin to interact with the environment. To better understand our opti
 The simulator will then respond as expected:
 
 ```cddl
-{
+{ ; Simulator to agent (response)
     type: "get-grounded-actions-response",
     payload: [
         {
@@ -134,7 +138,7 @@ The simulator will then respond as expected:
 Note that one cannot do `(move a a)`, as according to the problem, `a` is not reachable from `a`. If `(move a a)` was possible, the problem could end up in a broken state, with our agent technically being "nowhere", due to how we implemented `move`. Luckily, this isn't the case. Since we only have one valid grounded action, let's perform it, like so:
 
 ```cddl
-{
+{ ; Agent to simulator (request)
     type: "perform-grounded-action-request",
     payload: {
         name: "move",
@@ -146,7 +150,7 @@ Note that one cannot do `(move a a)`, as according to the problem, `a` is not re
 Being a valid grounded action, the simulator will respond with an effect index, as the domain is yet to be solved. This action is deterministic, and thus has a single effect, with effect index 0. Unsuprisingly, the simulator will respond with:
 
 ```cddl
-{
+{ ; Simulator to agent (response)
     type: "perform-grounded-action-response",
     payload: 0,
 }
@@ -155,7 +159,7 @@ Being a valid grounded action, the simulator will respond with an effect index, 
 Great! We're one step closer to solving the problem. Let's see what our surroundings look like now, using the perception service:
 
 ```cddl
-{
+{ ; Agent to simulator (request)
     type: "perception-request",
     payload: null,
 }
@@ -164,7 +168,7 @@ Great! We're one step closer to solving the problem. Let's see what our surround
 This is the environment state returned by the simulator:
 
 ```cddl
-{
+{ ; Simulator to agent (response)
     type: "perception-response",
     payload: {
         "at" => [["b"]],
@@ -177,7 +181,7 @@ This is the environment state returned by the simulator:
 Wait, what? What's this `"="` predicate doing here? While it doesn't appear anywhere in the domain definition, PDDLSIM automatically added it to the problem state, as one can use equality constraints in preconditions. Beyond this idiosyncraticity, the current state is fairly understandable. Let's now finish the problem, by moving to `c`:
 
 ```cddl
-{
+{ ; Agent to simulator (request)
     type: "perform-grounded-action-request",
     payload: {
         name: "move",
@@ -189,7 +193,7 @@ Wait, what? What's this `"="` predicate doing here? While it doesn't appear anyw
 As we have now finished the problem, we simulator will respond with the closing of the session, like so:
 
 ```cddl
-{
+{ ; Simulator to agent (termination message)
     type: "session-termination",
     payload: {
         reason: "problem solved",
@@ -396,7 +400,7 @@ error = {
 
 #### Simulation termination
 
-A message of type `simulation-termination` may be sent by the *simulator* to indicate it is forcibly terminating the simulation. This may be done for any reason, and especially once the goal of a problem is reached (see [Peforming grounded actions]). This message has the following payload:
+A message of type `simulation-termination` may be sent by the *simulator* to indicate it is forcibly terminating the simulation. This may be done for any reason, and especially once the goal of a problem is reached (see [Perform grounded action](#perform-grounded-actions)). This message has the following payload:
 
 ```cddl
 simulation-termination = {

@@ -1,4 +1,4 @@
-This is a step-by-step guide to contributing to PDDLSIM, taking you from an idea, to actual, submitted code. We're glad you're considering contribution! Every contribution, no matter how small, helps. In order to make our job easier in reviewing your contributions, please make sure to follow the steps below carefully.
+This is a step-by-step guide to contributing to PDDLSIM, taking you from an idea, to actual, merged code. We're glad you're considering contribution! Every contribution, no matter how small, helps. In order to make our job easier in reviewing your contributions, please make sure to follow the steps below carefully.
 
 ## Step 1: Review existing issues and pull requests
 
@@ -91,4 +91,4 @@ You are now ready to submit a pull request for your contribution, so that it can
 
 Once you are done, simply click "Create pull request", and you're done! Your pull request will now be reviewed. In many cases, after submitting a contribution, it may require some changes. In these cases, you will be notified by the contributor assigned to your pull request, and will need to change your code. In this case, go back to [Step 7](#step-7-make-your-changes). Once you test your changes again, no need to open a pull request again. Simply push the changes to your PDDLSIM fork.
 
-Eventually, your pull request will most likely be accepted. In this, your contribution was merged, and your work is done! Thank you for spending some of your time to improve PDDLSIM!
+Eventually, your pull request will most likely be accepted. With this, your contribution is merged, and your work is done! Thank you for taking your time to improve PDDLSIM!

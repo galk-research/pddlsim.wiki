@@ -3,6 +3,20 @@ PDDLSIM uses [PDM](https://pdm-project.org) as its primary build tool and depend
 > [!NOTE]
 > If you've worked with ``pyproject.toml`` based projects before, you might not need to read this. Simply make sure you look at the ``pyproject.toml`` file, and install using your tool of choice all of the dependencies you need, including possibly manually installing the development dependencies.
 
+To start, you need a copy of PDDLSIM's repository. If you are planning to contribute to PDDLSIM, you should first fork its repository, as described in [Contributing](Contributing#step-3-fork-and-clone-pddlsim). Otherwise, you can clone PDDLSIM using HTTPS, with:
+
+```bash
+git clone https://github.com/galk-research/pddlsim.git
+```
+
+Or using SSH, with:
+
+```bash
+git clone git@github.com:galk-research/pddlsim.git
+```
+
+To properly setup SSH with GitHub, read [Connecting to GitHub with SSH](https://docs.github.com/authentication/connecting-to-github-with-ssh).
+
 # Developing with PDM
 
 To use PDM with the project, first install PDM. See [this](https://pdm-project.org/latest/#installation) for more information on installation. Once you have PDM installed run:
