@@ -10,7 +10,7 @@ Once you are sure the best course of action is to continue contributing yourself
 
 Try to keep every single contribution you make, limited in scope, instead of addressing multiple issues in one contribution. This makes contributions smaller, and therefore easier to review, and also means other contributors have less changes to react to, when contributions are merged.
 
-Naturally, it may therefore be a good idea to split your contributions into multiple [pull requests](#step-).
+Naturally, it may therefore be a good idea to split your contributions into multiple [pull requests](#final-step-submit-pull-request).
 
 ## Step 2: Understand PDDLSIM's architecture
 
