@@ -287,7 +287,7 @@ session-setup-response = is-version-supported
 is-version-supported = bool
 ```
 
-where assuming the simulator supports communication with this version, the payload is `true`, and `false` otherwise. When the payload is `false`, communcation should be terminated, similarly to a [termination message](#termination-messages-invariant).
+where assuming the simulator supports communication with this version, the payload is `true`, and `false` otherwise. When the payload is `false`, the communcation should be closed, similarly to a [termination message](#termination-messages-invariant).
 
 ### Session operation
 
@@ -366,52 +366,62 @@ grounded-action = {
 object = text
 ```
 
-Then, if the grounded action did not solve the problem after applying the grounded action, if the grounded action is valid, the response from the simulator is of the same type, and with the following payload:
+Then, if the grounded action did not solve the problem after applying the grounded action, assuming the grounded action is valid, the response from the simulator is of the same type, and with the following payload:
 
 ```cddl
 perform-grounded-action-response = effect-index
 effect-index = uint
 ```
 
-where `effect-index` is the index of the resulting effect of the action. This is only relevant for probabilistic actions, or fallible ones. If the grounded action received was invalid, it is assumed that the agent is erring, and so an external `error` response should be returned by the simulator.
+where `effect-index` is the index of the resulting effect of the action. This is only relevant for probabilistic or fallible actions. The effect index for deterministic actions will always be `0`.
 
-If the grounded action instead *did* solve the problem, a `simulation-termination` message will be sent by the simulator. the `reason` field is not constrained by this specification.
+If the grounded action instead *did* solve the problem, a `session-termination` message with type `goal-reached` will be sent by the simulator.
 
-### Termination messages (invariant)
+### Session termination
 
-The following messages messages all terminate the session. They are noncontextual, and so may be sent no matter the context, no matter the time.
+A message of type `session-termination`, also called a "termination message" may be sent by either party to indicate it is forcibly terminating the simulation. After the _transmission_ this message, the simulator and the agent should close the communication channel. Termination will usually occur because:
 
-#### Give up
+- The agent has solved the problem, causing the simulator to terminate the session with a `goal-reached` termination.
+- Either the agent, or the simulator, have encountered an error, causing them to terminate the session with an `error` termination.
 
-A message of type `give-up` may be sent by the *agent* to indicate it has given up on solving the session problem. This message has a `null` payload.
+Despite this, termination may occur for any reason, due to either party, and at any time during communication. Therefore, `simulation-termination` messages are not classified as requests or responses. A termination message's payload consists of its termination type, and of the respective payload for this _termination type_. Schematically, its payload is the following:
 
-#### Internal error
+```cddl
+simulation-termination = {
+    type: text,
+    payload: any
+}
+```
 
-A message of type `error` must be sent to indicate the session may not continue due to some error, which may originate from the sender, or from invalid data sent by receiver. The sesssion then must be terminated. This message has the following payload:
+Throughout this section, we will detail every kind of `simulation-termination` message possible: the pairs of `type`s and `payload`s. Note that although in the general case, termination messages may occur for any reasson, at any time, and may be sent by either party, some specific kinds of termination messages have specific restrictions on their use.
+
+#### Goal reached
+
+A `goal-reached` termination message should be sent by the _simulator_, to indicate that the agent has solved the problem. This message may only be sent directly after the agent performs a grounded action (via [the `perform-grounded-action` request](#perform-grounded-actions)). In this case, the simulator must not send the usual `perform-grounded-action-response` message as a response. This termination message is also detailed in the [Perform grounded actions](#perform-grounded-actions) section.
+
+The payload of a `goal-reached` message is `null`.
+
+#### Error
+
+An `error` termination message can be sent by either party, when it has encountered an error. This error can be an unrecoverable internal one, or an external one, coming from a problem with the messages the other party sent. Therefore, an `error` termination message can be internal, or external, accordingly. An `error` termination message has the following payload.
 
 ```cddl
 error = {
     kind: "internal" / "external",
-    ? reason: text,
+    reason: text / null
 }
 ```
 
-#### Simulation termination
+The `reason` field is unspecified here, but should generally contain text that is relevant to the reason for the error.
 
-A message of type `simulation-termination` may be sent by the *simulator* to indicate it is forcibly terminating the simulation. This may be done for any reason, and especially once the goal of a problem is reached (see [Perform grounded action](#perform-grounded-actions)). This message has the following payload:
+#### Timeout
 
-```cddl
-simulation-termination = termination-reason
+A `timeout` termination message can be sent by either party, indicating that the other party failed to send a message within a given timespan. This termination message has a `null` payload. 
 
-termination-reason = termination-reason-code / custom-termination-reason
+#### Give up
 
-termination-reason-code = goal-reached-code / give-up-code / timeout-code
+A `give-up` termination message can be sent by either party, indicating that it has decided to give up on the simulation. This may be done for any reason.
 
-goal-reached-code = 0
-give-up-code = 1
-timeout-code = 2
+#### Custom termination messages
 
-custom-termination-reason = text
-```
-
-The `termination-reason` can be either an unsigned number, or custom text. The numbers are reserved as codes for agreed-upon termination situations, whereas the text should be used for a custom termination reason.
+When a termination reason doesn't fit into one of the existing termination message kinds, one may use a `custom` termination message. This message has a `text` payload.
