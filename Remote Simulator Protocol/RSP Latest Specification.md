@@ -384,16 +384,16 @@ A message of type `session-termination`, also called a "termination message" may
 - The agent has solved the problem, causing the simulator to terminate the session with a `goal-reached` termination.
 - Either the agent, or the simulator, have encountered an error, causing them to terminate the session with an `error` termination.
 
-Despite this, termination may occur for any reason, due to either party, and at any time during communication. Therefore, `simulation-termination` messages are not classified as requests or responses. A termination message's payload consists of its termination type, and of the respective payload for this _termination type_. Schematically, its payload is the following:
+Despite this, termination may occur for any reason, due to either party, and at any time during communication. Therefore, `session-termination` messages are not classified as requests or responses. A termination message's payload consists of its termination type, and of the respective payload for this _termination type_. Schematically, its payload is the following:
 
 ```cddl
-simulation-termination = {
+session-termination = {
     type: text,
     payload: any
 }
 ```
 
-Throughout this section, we will detail every kind of `simulation-termination` message possible: the pairs of `type`s and `payload`s. Note that although in the general case, termination messages may occur for any reasson, at any time, and may be sent by either party, some specific kinds of termination messages have specific restrictions on their use.
+Throughout this section, we will detail every kind of `session-termination` message possible: the pairs of `type`s and `payload`s. Note that although in the general case, termination messages may occur for any reasson, at any time, and may be sent by either party, some specific kinds of termination messages have specific restrictions on their use.
 
 #### Goal reached
 
