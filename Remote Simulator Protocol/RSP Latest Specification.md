@@ -409,19 +409,19 @@ The `reason` field is unspecified here, but should generally contain text that i
 
 #### Timeout
 
-A `timeout` termination message can be sent by either party, indicating that the other party failed to send a message within a given timespan. This termination message has a `null` payload. 
+A `timeout` termination message can be sent by either party, indicating that the other party failed to send a message within a given timespan. This termination message has a `null` payload.
 
 #### Give up
 
 A `give-up` termination message can be sent by either party, indicating that it has decided to give up on the simulation. This may be done for any reason. This termination message has the following payload:
 
 ```cddl
-give-up = {
-    reason: text / null
-}
+give-up = give-up-reason
+
+give-up-reason = text / null
 ```
 
-where `reason` is left unspecified, but should contain text relevant to the reason for the sender giving up.
+where reasons are left unspecified, but should contain text relevant to the reason for the sender giving up.
 
 #### Custom termination messages
 
@@ -429,9 +429,8 @@ When a termination reason doesn't fit into one of the existing termination messa
 
 
 ```cddl
-give-up = {
-    reason: text / null
-}
+custom = custom-reason
+custom-reason = text / null
 ```
 
-where `reason` is left unspecified, but should contain text relevant to the reason for the terrmination.
+where reasons are left unspecified, but should contain text relevant to the reason for the terrmination.
