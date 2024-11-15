@@ -194,8 +194,8 @@ As we have now solved the problem, we simulator will respond with the closing of
 
 ```cddl
 { ; Simulator to agent (termination message)
-    type: "session-termination",
-    payload: 0
+    type: "goal-reached",
+    payload: null
 }
 ```
 
@@ -379,21 +379,14 @@ If the grounded action instead *did* solve the problem, a `session-termination` 
 
 ### Session termination
 
-A message of type `session-termination`, also called a "termination message" may be sent by either party to indicate it is forcibly terminating the simulation. After the _transmission_ this message, the simulator and the agent should close the communication channel. Termination will usually occur because:
+Session termination messages, or "termination messages" may be sent by either party to indicate it is forcibly terminating the simulation. After the _transmission_ this message, the simulator and the agent should close the communication channel. Termination will usually occur because:
 
 - The agent has solved the problem, causing the simulator to terminate the session with a `goal-reached` termination.
 - Either the agent, or the simulator, have encountered an error, causing them to terminate the session with an `error` termination.
 
-Despite this, termination may occur for any reason, due to either party, and at any time during communication. Therefore, `session-termination` messages are not classified as requests or responses. A termination message's payload consists of its termination type, and of the respective payload for this _termination type_. Schematically, its payload is the following:
+Despite this, termination may occur for any reason, due to either party, and at any time during communication. Therefore, termination messages are not classified as requests or responses.
 
-```cddl
-session-termination = {
-    type: text,
-    payload: any
-}
-```
-
-Throughout this section, we will detail every kind of `session-termination` message possible: the pairs of `type`s and `payload`s. Note that although in the general case, termination messages may occur for any reasson, at any time, and may be sent by either party, some specific kinds of termination messages have specific restrictions on their use.
+Throughout this section, we will detail every kind of termination message possible. Note that although in the general case, termination messages may occur for any reasson, at any time, and may be sent by either party, some specific kinds of termination messages have specific restrictions on their use.
 
 #### Goal reached
 
@@ -420,8 +413,25 @@ A `timeout` termination message can be sent by either party, indicating that the
 
 #### Give up
 
-A `give-up` termination message can be sent by either party, indicating that it has decided to give up on the simulation. This may be done for any reason.
+A `give-up` termination message can be sent by either party, indicating that it has decided to give up on the simulation. This may be done for any reason. This termination message has the following payload:
+
+```cddl
+give-up = {
+    reason: text / null
+}
+```
+
+where `reason` is left unspecified, but should contain text relevant to the reason for the sender giving up.
 
 #### Custom termination messages
 
-When a termination reason doesn't fit into one of the existing termination message kinds, one may use a `custom` termination message. This message has a `text` payload.
+When a termination reason doesn't fit into one of the existing termination message kinds, one may use a `custom` termination message. This message has the following payload:
+
+
+```cddl
+give-up = {
+    reason: text / null
+}
+```
+
+where `reason` is left unspecified, but should contain text relevant to the reason for the terrmination.
