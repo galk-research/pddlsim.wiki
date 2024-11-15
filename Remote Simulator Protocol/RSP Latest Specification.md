@@ -248,7 +248,7 @@ sequenceDiagram
     Simulator->>Simulator: is_possible_grounded_action(..): true
     Simulator->>Simulator: apply_grounded_action(..)
     Simulator->>Simulator: is_pair_solved(): true
-    Simulator-->>Agent: session-termination: 0
+    Simulator-->>Agent: goal-reached
     deactivate Simulator
 ```
 
