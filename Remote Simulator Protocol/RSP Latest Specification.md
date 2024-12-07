@@ -25,7 +25,7 @@ Once the agent solves the domain-problem pair, or should simulation stop due to 
 ### Example
 
 > [!NOTE]
-> You many benefit from first reading some parts of the [full specification](#specification), as otherwise some parts here *may* not make sense.
+> You many benefit from first reading some parts of the [full specification](#specification), as otherwise some parts here *may* not make sense. Of particular importance is understanding the [Messages (invariant)](#messages-invariant) section.
 
 > [!NOTE]
 > Additionally, this section assumes you can read [CDDL](https://datatracker.ietf.org/doc/rfc8610/) well enough to understand the messages being sent.
@@ -147,7 +147,7 @@ Note that one cannot do `(move a a)`, as according to the problem, `a` is not re
 }
 ```
 
-Being a valid grounded action, the simulator will respond with an effect index, as the domain is yet to be solved. This action is deterministic, and thus has a single effect, with effect index 0. Unsuprisingly, the simulator will respond with:
+Being a valid grounded action, the simulator will respond with an effect index, as the domain is yet to be solved. This action is deterministic, and thus has a single effect, with effect index 0. Unsurprisingly, the simulator will respond with:
 
 ```cddl
 { ; Simulator to agent (response)
@@ -178,7 +178,7 @@ This is the environment state returned by the simulator:
 }
 ```
 
-Wait, what? What's this `"="` predicate doing here? While it doesn't appear anywhere in the domain definition, PDDLSIM automatically added it to the problem state, as one can use equality constraints in preconditions. Beyond this idiosyncraticity, the current state is fairly understandable. Let's now finish the problem, by moving to `c`:
+Wait, what? What's this `"="` predicate doing here? While it doesn't appear anywhere in the domain definition, PDDLSIM automatically added it to the problem state, as one can use equality constraints in preconditions. Beyond this peculiarity, the current state is fairly understandable. Let's now finish the problem, by moving to `c`:
 
 ```cddl
 { ; Agent to simulator (request)
@@ -287,11 +287,11 @@ session-setup-response = is-version-supported
 is-version-supported = bool
 ```
 
-where assuming the simulator supports communication with this version, the payload is `true`, and `false` otherwise. When the payload is `false`, the communcation should be closed, similarly to a [termination message](#termination-messages-invariant).
+where assuming the simulator supports communication with this version, the payload is `true`, and `false` otherwise. When the payload is `false`, the communication should be closed, similarly to a [termination message](#termination-messages-invariant).
 
 ### Session operation
 
-After [session setup](#session-setup-invariant), the simulation has officialy begun. Session operation is the final stage of an RSP session, and where the bulk of its time is spent. In this phase, an agent may use a set of provided "services", and advance the simulation by performing grounded actions. All of this, using RSP requests.
+After [session setup](#session-setup-invariant), the actual simulation begins. Session operation is the final stage of an RSP session, and where the bulk of its time is spent. In this phase, an agent may use a set of provided "services", and advance the simulation by performing grounded action. All of this, using RSP requests, each of which is detailed below.
 
 #### Problem setup
 
@@ -353,7 +353,7 @@ Every `goal` text should be a valid "condition" structure in the PPDDL-like lang
 
 #### Perform grounded actions
 
-For the agent to perform a grounded action, it must send a `perform-grounded-action` request, with the following payload:
+In order to interact with the environment of the simulation, and change its state, the agent can perform grounded actions. To do so, it must send a `perform-grounded-action` request, with the following payload:
 
 ```cddl
 perform-grounded-action-request = grounded-action
@@ -366,31 +366,33 @@ grounded-action = {
 object = text
 ```
 
-Then, if the grounded action did not solve the problem after applying the grounded action, assuming the grounded action is valid, the response from the simulator is of the same type, and with the following payload:
+Then, after applying the grounded action, if the problem is still unsolved, the simulator will send a `perform-grounded-action` response with the following payload:
 
 ```cddl
 perform-grounded-action-response = effect-index
 effect-index = uint
 ```
 
+<!-- TODO: What should the effect index for fallible actions be? -->
+
 where `effect-index` is the index of the resulting effect of the action. This is only relevant for probabilistic or fallible actions. The effect index for deterministic actions will always be `0`.
 
-If the grounded action instead *did* solve the problem, a `session-termination` message with type `goal-reached` will be sent by the simulator.
+If the problem was solved, the simulator will instead terminate the session with a `goal-reached` termination message.
 
 ### Session termination
 
-Session termination messages, or "termination messages" may be sent by either party to indicate it is forcibly terminating the simulation. After the _transmission_ this message, the simulator and the agent should close the communication channel. Termination will usually occur because:
+Session termination messages, or simply "termination messages" may be sent by either party to indicate it is forcibly terminating the simulation. After the _transmission_ of one of these messages, the simulator and the agent should close the communication channel. Termination will usually occur because:
 
 - The agent has solved the problem, causing the simulator to terminate the session with a `goal-reached` termination.
 - Either the agent, or the simulator, have encountered an error, causing them to terminate the session with an `error` termination.
 
 Despite this, termination may occur for any reason, due to either party, and at any time during communication. Therefore, termination messages are not classified as requests or responses.
 
-Throughout this section, we will detail every kind of termination message possible. Note that although in the general case, termination messages may occur for any reasson, at any time, and may be sent by either party, some specific kinds of termination messages have specific restrictions on their use.
+Throughout this section, we will detail every kind of termination message possible. Note that although in the general case, termination messages may occur for any reason, at any time, and may be sent by either party, some specific kinds of termination messages have specific restrictions on their use.
 
 #### Goal reached
 
-A `goal-reached` termination message should be sent by the _simulator_, to indicate that the agent has solved the problem. This message may only be sent directly after the agent performs a grounded action (via [the `perform-grounded-action` request](#perform-grounded-actions)). In this case, the simulator must not send the usual `perform-grounded-action-response` message as a response. This termination message is also detailed in the [Perform grounded actions](#perform-grounded-actions) section.
+A `goal-reached` termination message should be sent by the _simulator_, to indicate that the agent has solved the problem. The problem can be solved after performing a grounded action (via [the `perform-grounded-action` request](#perform-grounded-actions)), or directly after the start of the simulation, assuming the problem started in a solved state. Once the problem is solved, the simulator should send directly after the agent performs a grounded action (via [the `perform-grounded-action` request](#perform-grounded-actions)). In this case, the simulator must not send the usual `perform-grounded-action-response` message as a response. This termination message is also detailed in the [Perform grounded actions](#perform-grounded-actions) section.
 
 The payload of a `goal-reached` message is `null`.
 
@@ -409,7 +411,7 @@ The `reason` field is unspecified here, but should generally contain text that i
 
 #### Timeout
 
-A `timeout` termination message can be sent by either party, indicating that the other party failed to send a message within a given timespan. This termination message has a `null` payload.
+A `timeout` termination message can be sent by either party, indicating that the other party failed to send a message within a given time span. This termination message has a `null` payload.
 
 #### Give up
 
@@ -421,7 +423,7 @@ give-up = give-up-reason
 give-up-reason = text / null
 ```
 
-where reasons are left unspecified, but should contain text relevant to the reason for the sender giving up.
+where the reason is left unspecified, but should contain text relevant to the reason for the sender giving up.
 
 #### Custom termination messages
 
@@ -433,4 +435,4 @@ custom = custom-reason
 custom-reason = text / null
 ```
 
-where reasons are left unspecified, but should contain text relevant to the reason for the terrmination.
+where the reason is left unspecified, but should contain text relevant to the reason for the termination.
