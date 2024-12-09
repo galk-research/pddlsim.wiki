@@ -398,16 +398,16 @@ The payload of a `goal-reached` message is `null`.
 
 #### Error
 
-An `error` termination message can be sent by either party, when it has encountered an error. This error can be an unrecoverable internal one, or an external one, coming from a problem with the messages the other party sent. Therefore, an `error` termination message can be internal, or external, accordingly. An `error` termination message has the following payload.
+An `error` termination message can be sent by either party, when it has encountered an error. This error can be an unrecoverable internal one, or an external one, coming from a problem with the messages the other party sent. Therefore, an `error` termination message can be internal, or external, accordingly. An `error` termination message has the following payload:
 
 ```cddl
 error = {
-    kind: "internal" / "external",
+    source: "internal" / "external",
     reason: text / null
 }
 ```
 
-The `reason` field is unspecified here, but should generally contain text that is relevant to the reason for the error.
+The `reason` field is unspecified here, but should generally contain text that is relevant to the reason for the error. The `source` field should contain the cause of the error. If it is from the sender, `"internal"` should be used. If it was caused by input provided by the sendee, `"external"` should be used.
 
 #### Timeout
 
