@@ -17,7 +17,7 @@ git clone git@github.com:galk-research/pddlsim.git
 
 To properly setup SSH with GitHub, read [Connecting to GitHub with SSH](https://docs.github.com/authentication/connecting-to-github-with-ssh).
 
-# Developing with uv
+## Developing with uv
 
 To use uv with the project, first [install uv](https://docs.astral.sh/uv/getting-started/installation/). Once you have uv installed and in your `$PATH`, run:
 
@@ -40,7 +40,7 @@ Then, run the printed command. This will put you inside of the Virtual Environme
 > [!IMPORTANT]
 > Just running `uv venv` **doesn't** activate the Virtual Environment. You must take the text output by the command above, and run that, in your shell, to activate it.
 
-# Developing with pip
+## Developing with pip
 
 > [!NOTE]
 > pip does not support [PEP 735](https://peps.python.org/pep-0735/), which is used to specify development-only dependencies. This means for instance, that you won't be able to use `pytest`, without manually installing it. This means looking at the `pyproject.toml`'s `[dependency-groups]` and using that to guide manual installation.
@@ -66,7 +66,7 @@ Note that the above commands will install PDDLSIM in [editable mode](https://set
 
 After this, assuming you need any development dependencies, to for example, run tests, format code, etc., you will need to install the development dependencies manually. They are found in `pyproject.toml`, under the `[dependency-groups]` table.
 
-# Developing with other standards-compliant project managers
+## Developing with other standards-compliant project managers
 
 Each project manager will have a slightly different process for setup, and so only general steps and information is laid out here:
 
