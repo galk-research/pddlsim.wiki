@@ -20,7 +20,7 @@ Throughout session operation, agents send requests to observe and interact with 
 - [Perform grounded action](#perform-grounded-actions), for sending the simulator the action the agent would like to perform in the current state
 - And others.
 
-Once the agent solves the domain-problem pair, or should simulation stop due to any other reason, a [termination message](#termination-messages-invariant) may be sent. These can be sent at any time, by the agent, or the simulator, according to the type of termination message, and are therefore not requests/responses.
+Once the agent solves the domain-problem pair, or should simulation stop due to any other reason, a [termination message](#session-termination) may be sent. These can be sent at any time, by the agent, or the simulator, according to the type of termination message, and are therefore not requests/responses.
 
 ### Example
 
@@ -199,7 +199,7 @@ As we have now solved the problem, we simulator will respond with the closing of
 }
 ```
 
-As we reached the problem's goal, the returned termination reason is the termination code `0`, meaning "Goal reached". See [Simulation termination](#simulation-termination) for more information. We should now close the communication channel.
+As we have reached the problem's goal, the simulator, instead of acknowleding the `perform-grounded-action` request, terminated the session with a `goal-reached` termination message. See [Session termination](#session-termination) for more information. We should now close the communication channel.
 
 #### Protocol sequence diagram
 
@@ -213,7 +213,7 @@ sequenceDiagram
     Agent->>Simulator: session-setup-request: 1
     activate Simulator
     Simulator->>Simulator: is_version_supported(): true
-    Simulator-->>Agent: session-setup-response: true
+    Simulator-->>Agent: session-setup-response
     deactivate Simulator
 
     Agent->>Simulator: problem-setup-request
@@ -267,7 +267,7 @@ message = {
 }
 ```
 
-When different kinds of messages will be introduced in the following sections, their `type` and their `payload` will both be detailed. Almost all messages are either a request, or a response, such that an agent may only send requests, and a simulator, only responses. Message types are unique. Types used for requests and responses, will be of the form `<PREFIX>-request`, or `<PREFIX>-response` respectively. `<PREFIX>` may be used to identify both of the derived types. For example, when we want to refer to the `perception-request` message type, we may refer to it as the `perception` *request*. The only messages without this kind of suffixing, are termination messages, which may be sent at any time, so either party must always be available to handle them. Despite this, for any given message type, the payload will *always* be uniquely determined.
+When different kinds of messages will be introduced in the following sections, their `type` and their `payload` will both be detailed. Almost all messages are either a request, or a response, such that an agent may only send requests, and a simulator, only responses. Message types are unique. Types used for requests and responses, will be of the form `<PREFIX>-request`, or `<PREFIX>-response` respectively. `<PREFIX>` may be used to identify both of the derived types. For example, when we want to refer to the `perception-request` message type, we may refer to it as the `perception` *request*. The only messages without this kind of suffixing, are termination messages. Termination messages cause the termination of the communication channel, and may be sent at any time, so either party must always be available to handle them. Despite this, for any given message type, the payload will *always* be uniquely determined.
 
 ### Session setup (invariant)
 
@@ -279,15 +279,7 @@ session-setup-request = supported-version
 supported-version = uint
 ```
 
-essentially, the payload should be the protocol version this agent supports communication with. Upon receiving this information, it should send a `session-setup` response, with the following payload:
-
-```
-session-setup-response = is-version-supported
-
-is-version-supported = bool
-```
-
-where assuming the simulator supports communication with this version, the payload is `true`, and `false` otherwise. When the payload is `false`, the communication should be closed, similarly to a [termination message](#termination-messages-invariant).
+essentially, the payload should be the protocol version this agent supports communication with. Upon receiving this information, it should send one of two messages, both with a `null` payload, depending on wether the version is supported. If it is, a `session-setup` response, with a `null` payload. Otherwise, a `session-unsupported` termination message with a similarly `null` payload.
 
 ### Session operation
 
@@ -396,7 +388,7 @@ A `goal-reached` termination message should be sent by the _simulator_, to indic
 
 The payload of a `goal-reached` message is `null`.
 
-#### Error
+#### Error (invariant)
 
 An `error` termination message can be sent by either party, when it has encountered an error. This error can be an unrecoverable internal one, or an external one, coming from a problem with the messages the other party sent. Therefore, an `error` termination message can be internal, or external, accordingly. An `error` termination message has the following payload:
 
@@ -424,6 +416,10 @@ give-up-reason = text / null
 ```
 
 where the reason is left unspecified, but should contain text relevant to the reason for the sender giving up.
+
+#### Session unsupported (invariant)
+
+A `session-unsupported` termination message may be sent by the simulator, and only during session setup. See [Session setup](#session-setup-invariant) for more information. This termination message has a `null` payload.
 
 #### Custom termination messages
 
