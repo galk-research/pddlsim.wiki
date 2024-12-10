@@ -1,4 +1,4 @@
-This is the latest version of the RSP (Remote Simulator Protocol) protocol: version `1`. For an introduction pertaining to the protocol's purpose, versioning guarantees, etc., see [RSP Introduction](RSP-Introduction). It is recommended you read what it before continuing here.
+This is the latest version of the RSP (Remote Simulator Protocol) protocol: version `1`. For an introduction pertaining to the protocol's purpose, versioning guarantees, etc., see [RSP Introduction](RSP-Introduction). It is recommended you read it before continuing here.
 
 ## Summary
 
