@@ -328,21 +328,6 @@ grounded-action = {
 object = text
 ```
 
-#### Goal tracking
-
-The `goals` request allows the agent to receive information on which goals of the problem it has reached, and which, it has yet to reach. This request has a `null` payload. The `goals` response from the simulator has the following payload:
-
-```cddl
-goals-response = {
-    reached: [* goal]
-    unreached: [* goal],
-}
-
-goal = text
-```
-
-Every `goal` text should be a valid "condition" structure in the PPDDL-like language PDDLSIM uses. A condition is essentially an action precondition, without equality constraints, and is grounded.
-
 #### Perform grounded actions
 
 In order to interact with the environment of the simulation, and change its state, the agent can perform grounded actions. To do so, it must send a `perform-grounded-action` request, with the following payload:
