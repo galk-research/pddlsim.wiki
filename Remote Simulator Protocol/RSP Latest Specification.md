@@ -147,12 +147,12 @@ Note that one cannot do `(move a a)`, as according to the problem, `a` is not re
 }
 ```
 
-Being a valid grounded action, the simulator will respond with an effect index, as the domain is yet to be solved. This action is deterministic, and thus has a single effect, with effect index 0. Unsurprisingly, the simulator will respond with:
+Being a valid grounded action, the simulator will apply the grounded action, and respond with payload `null`, as the domain is yet to be solved. Specifically, the simulator will respond with:
 
 ```cddl
 { ; Simulator to agent (response)
     type: "perform-grounded-action-response",
-    payload: 0,
+    payload: null,
 }
 ```
 
@@ -190,7 +190,7 @@ Wait, what? What's this `"="` predicate doing here? While it doesn't appear anyw
 }
 ```
 
-As we have now solved the problem, we simulator will respond with the closing of the session, like so:
+As we have now solved the problem, the simulator will respond with the closing of the session, like so:
 
 ```cddl
 { ; Simulator to agent (termination message)
@@ -233,7 +233,7 @@ sequenceDiagram
     Simulator->>Simulator: is_possible_grounded_action(..): true
     Simulator->>Simulator: apply_grounded_action(..)
     Simulator->>Simulator: is_pair_solved(): false
-    Simulator-->>Agent: perform-grounded-action-response: 0
+    Simulator-->>Agent: perform-grounded-action-response
     deactivate Simulator
 
     Agent->>Simulator: perception-request
@@ -358,18 +358,9 @@ grounded-action = {
 object = text
 ```
 
-Then, after applying the grounded action, if the problem is still unsolved, the simulator will send a `perform-grounded-action` response with the following payload:
+Then, after applying the grounded action, if the problem is still unsolved, the simulator will send a `perform-grounded-action` response with a `null` payload. If instead, the problem was solved by the grounded action, the simulator will terminate the session with a `goal-reached` termination message.
 
-```cddl
-perform-grounded-action-response = effect-index
-effect-index = uint
-```
-
-<!-- TODO: What should the effect index for fallible actions be? -->
-
-where `effect-index` is the index of the resulting effect of the action. This is only relevant for probabilistic or fallible actions. The effect index for deterministic actions will always be `0`.
-
-If the problem was solved, the simulator will instead terminate the session with a `goal-reached` termination message.
+As actions in the simulation can have probabilistic effects, it is up to the agent to figure out what precise effect an action had on the environment, by using `perception` requests, and understanding the model of the problem.
 
 ### Session termination
 
