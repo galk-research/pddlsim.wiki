@@ -71,7 +71,7 @@ Note the payload of this request. The simulator supports this version, and so wi
 ```cddl
 { ; Simulator to agent (response)
     type: "session-setup-response",
-    payload: true,
+    payload: null,
 }
 ```
 
@@ -170,15 +170,15 @@ This is the environment state returned by the simulator:
 ```cddl
 { ; Simulator to agent (response)
     type: "perception-response",
-    payload: {
-        "at" => [["b"]],
-        "reachable" => [["a", "b"], ["b", "c"]],
-        "=" => [["a", "a"], ["b", "b"], ["c", "c"]]
-    },
+    payload: [
+        {name: "at", assignment: ["b"]},
+        {name: "reachable", assignment: ["a", "b"]},
+        {name: "reachable", assignment: ["b", "c"]},
+    ],
 }
 ```
 
-Wait, what? What's this `"="` predicate doing here? While it doesn't appear anywhere in the domain definition, PDDLSIM automatically added it to the problem state, as one can use equality constraints in preconditions. Beyond this peculiarity, the current state is fairly understandable. Let's now finish the problem, by moving to `c`:
+As one can see, it is composed of the predicates that hold true in the state. Let's now finish the problem, by moving to `c`:
 
 ```cddl
 { ; Agent to simulator (request)
@@ -219,7 +219,7 @@ sequenceDiagram
     Agent->>Simulator: problem-setup-request
     activate Simulator
     Simulator->>Simulator: redact_hidden_info(pair_definition())
-    Simulator-->>Agent: problem-setup-response: {domain: "..", problem: ".."}
+    Simulator-->>Agent: problem-setup-response: {domain: "...", problem: "..."}
     deactivate Simulator
 
     Agent->>Simulator: get-grounded-actions-request
@@ -230,8 +230,8 @@ sequenceDiagram
 
     Agent->>Simulator: perform-grounded-action-request: {name: "move", grounding: ["a", "b"]}
     activate Simulator
-    Simulator->>Simulator: is_possible_grounded_action(..): true
-    Simulator->>Simulator: apply_grounded_action(..)
+    Simulator->>Simulator: is_possible_grounded_action(...): true
+    Simulator->>Simulator: apply_grounded_action(...)
     Simulator->>Simulator: is_pair_solved(): false
     Simulator-->>Agent: perform-grounded-action-response
     deactivate Simulator
@@ -239,14 +239,14 @@ sequenceDiagram
     Agent->>Simulator: perception-request
     activate Simulator
     Simulator->>Simulator: get_facts()
-    Simulator->>Simulator: redact_hidden_facts(..)
-    Simulator-->>Agent: perception-response: {"at": [..], "reachable": [..], "=": [..]}
+    Simulator->>Simulator: redact_hidden_facts(...)
+    Simulator-->>Agent: perception-response: [{name: "at", assignment: [...]}, {name: "reachable", assignment: [...]}, ...]
     deactivate Simulator
 
     Agent->>Simulator: perform-grounded-action-request: {name: "move", grounding: ["b", "c"]}
     activate Simulator
-    Simulator->>Simulator: is_possible_grounded_action(..): true
-    Simulator->>Simulator: apply_grounded_action(..)
+    Simulator->>Simulator: is_possible_grounded_action(...): true
+    Simulator->>Simulator: apply_grounded_action(...)
     Simulator->>Simulator: is_pair_solved(): true
     Simulator-->>Agent: goal-reached
     deactivate Simulator
@@ -303,16 +303,16 @@ where `domain` and `problem` are both in the PPDDL-like language PDDLSIM uses, b
 The `perception` request allows an agent to get from the simulator the information it perceives in the current state, which is some fraction of the full simulated state, as some information may be hidden. It has a `null` payload. The `perception` response from the simulator must have this payload:
 
 ```cddl
-perception-response = {
-    * predicate-name => [* predicate-grounding]
-}
+perception-response = [* predicate]
 
-predicate-grounding = [* object]
+predicate = {
+    name: text,
+    assignment: [* object]
+}
 object = text
-predicate-name = text
 ```
 
-Essentially, the returned information is information on all tuples of objects which satisfy a given predicate, for all predicates. For example, given state `(west a b), (east b a)`, assuming all information should be known to the agent, the resulting payload would be `{"west" => [["a", "b"]], "east" => [["b", "a"]]}`.
+Essentially, the returned information is a partial encoding of the current state, as a set of all predicates that hold true. For example, given state `(west a b), (east b a)`, assuming all information is known to the agent, the resulting payload would be `[{name: "west", assignment: ["a", "b"]}, {name: "east", assignment: ["b", "a"]}}`.
 
 #### Get grounded actions
 
