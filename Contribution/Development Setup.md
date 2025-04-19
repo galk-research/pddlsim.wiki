@@ -1,4 +1,4 @@
-PDDLSIM uses `pyproject.toml` and modern standards for managing dependencies, building, and publishing. Therefore, you can use any tool that supports these standards to work on PDDLSIM. You may also use [pip](https://pip.pypa.io/), but note that currently, pip does not support [PEP 735](https://peps.python.org/pep-0735/), which is used to specify development-only dependencies, such as `pytest`.  While this shouldn't be relevant to your workflow, note that [Hatchling](https://pypi.org/project/hatchling/) is PDDLSIM's build backend.
+PDDLSIM uses `pyproject.toml` and modern standards for managing dependencies, building, and publishing. Therefore, you can use any tool that supports these standards to work on PDDLSIM, including [pip](https://pip.pypa.io/). Note that for some tools however, such as pip, support for some needed PEPs, such as [PEP 735](https://peps.python.org/pep-0735/), which is used to specify development-only dependencies, is only available in very recent versions.
 
 > [!NOTE]
 > If you've worked with `pyproject.toml` based projects before, you might not need to read this. Simply make sure you look at the `pyproject.toml` file, and install using your tool of choice all of the dependencies you need.
@@ -42,13 +42,10 @@ Then, run the printed command. This will put you inside of the Virtual Environme
 
 ## Developing with pip
 
-> [!NOTE]
-> pip does not support [PEP 735](https://peps.python.org/pep-0735/), which is used to specify development-only dependencies. This means for instance, that you won't be able to use `pytest`, without manually installing it. This means looking at the `pyproject.toml`'s `[dependency-groups]` and using that to guide manual installation.
-
-pip is the de-facto standard for Python package management. We assume a sufficient version of pip, with [PEP 621](https://peps.python.org/pep-0621/) support, is already installed, and *do not* detail the creation of a Virtual Environment. For creating a Virtual Environment, see [this page](https://packaging.python.org/en/latest/tutorials/installing-packages/#optionally-create-a-virtual-environment). Note that you must use Python 3.13, or higher.
+pip is the de-facto standard for Python package management. We assume a sufficient version of pip is already installed, with [PEP 621](https://peps.python.org/pep-0621/) support, as well as at least Python 3.12. Note that before continuing installation, it is recommended to create a Virual Environment. See [this page](https://packaging.python.org/en/latest/tutorials/installing-packages/#optionally-create-a-virtual-environment) to create one.
 
 > [!WARNING]
-> If you continue without creating a Virtual Environment, you will need either root access, for a global install, or will have to use the ``--user``. Either way, pip will install the dependencies globally. This is *not* likely to be what you want.
+> If you continue without creating a Virtual Environment, you will need either root access, for a fully global install, or will have to use the `--user` flag. Either way, pip will install the dependencies globally. This is *not* likely to be what you want.
 
 First, we will install PDDLSIM's dependencies to our environment, by running:
 
@@ -64,7 +61,13 @@ pip install -e .
 
 Note that the above commands will install PDDLSIM in [editable mode](https://setuptools.pypa.io/en/latest/userguide/development_mode.html). This is generally preferred for development, as changing the project source files won't require rebuilding it for testing changes. You can drop the `-e` flag to install PDDLSIM regularly.
 
-After this, assuming you need any development dependencies, to for example, run tests, format code, etc., you will need to install the development dependencies manually. They are found in `pyproject.toml`, under the `[dependency-groups]` table.
+After this, assuming you need any development dependencies, to for example, run tests, format code, etc., you can use the `--group` option. To install dependency group `test` for example, run:
+
+```bash
+pip install --group test
+```
+
+Note that `--group` requires a very recent version of pip: 25.1. With a lower version, you must manually install the dependencies in each relevant group, by looking at the `pyproject.toml` file.
 
 ## Developing with other standards-compliant project managers
 
