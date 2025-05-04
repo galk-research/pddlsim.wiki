@@ -76,3 +76,7 @@ Each project manager will have a slightly different process for setup, and so on
 1. Install Python, or setup a Python Virtual Environment with your tool of choice. Make sure you are using Python 3.13 or higher.
 2. Install all of PDDLSIM's dependencies specified in its `pyproject.toml` with the corresponding command. Note that [PEP 735](https://peps.python.org/pep-0735/), used for specifying development dependencies, is still relatively new, and your tool might not support it, so you might need to manually install PDDLSIM's development dependencies, by consulting its `pyproject.toml` file.
 3. Register your Virutal Environment with your code editor, or activate the Virtual Environment in your shell.
+
+## What's next?
+
+After setup, assuming you want to contribute to PDDLSIM, be sure to read [Contributing](Contributing). Getting to know PDDLSIM's overall architecture and code map is also useful. See [Architecture](Architecture) for that.
