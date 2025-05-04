@@ -3,7 +3,7 @@
 
 This page summarizes the general architecture of PDDLSIM. If you are looking for information on the actual protocol PDDLSIM uses for remote simulation and client-server communication, see [RSP Latest Specification](RSP-Latest-Specification).
 
-## Bird's eye view
+## Bird's Eye view
 
 At a very high level, PDDLSIM allows for simulating the actions of an agent in a PDDL problem, such that there is strong separation between the agent and the simulator.
 
