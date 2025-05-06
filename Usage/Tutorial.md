@@ -382,7 +382,7 @@ async def _is_action_backtracking(
     self, grounded_action: GroundedAction
 ) -> bool:
     simulation = Simulation.from_domain_and_problem(
-        self.domain, self.problem, await self.client.get_state()
+        self.domain, self.problem, await self.client.get_perceived_state()
     )
     simulation.apply_grounded_action(grounded_action)
 
@@ -420,7 +420,7 @@ async def get_next_action(self) -> SimulationAction:
 
     # Update state accordingly
     self.steps += 1
-    self.previous_state = await self.client.get_state()
+    self.previous_state = await self.client.get_perceived_state()
 
     return picked_action
 ```
@@ -469,7 +469,7 @@ class Agent:
         self, grounded_action: GroundedAction
     ) -> bool:
         simulation = Simulation.from_domain_and_problem(
-            self.domain, self.problem, await self.client.get_state()
+            self.domain, self.problem, await self.client.get_perceived_state()
         )
         simulation.apply_grounded_action(grounded_action)
 
@@ -495,7 +495,7 @@ class Agent:
         picked_action = random.choice(possibilities)
 
         self.steps += 1
-        self.previous_state = await self.client.get_state()
+        self.previous_state = await self.client.get_perceived_state()
 
         return picked_action
 
@@ -617,9 +617,10 @@ if __name__ == "__main__":
 
 Following this tutorial, you should now have a good understanding of the core capabilities of PDDLSIM, and how using it actually looks like. If interested however, you may wish to learn about more specific parts of using PDDLSIM, such as:
 
+- Interacting with problems containing multiple goals (see [Multiple Goals](Multiple-Goals))
 - Interacting with `Domain` and `Problem` objects defined in `pddlsim.ast` to query/generate/modify domains and problems (see [Domain And Problem Objects](Domain-And-Problem-Objects))
 - Understanding probabilistic effects (see [Probabilistic Effects](Probabilistic-Effects))
-- Dealing with problems containing hidden information, and defining such problems (see [Hidden Information](Hidden-Information))
+- Dealing with problems containing hidden information, and defining such problems (see [Revealables](Revealables) and [Fallible Actions](Fallible-Actions))
 - Using off-the-shelf planners in your agents (see [Using Planners](Using-Planners))
 
 If you prefer just learning by example, do also make sure to check [the examples folder](../blob/main/examples), which contains example agents, simulation code, etc. In the future, API documentation created from docstrings will also be available.
