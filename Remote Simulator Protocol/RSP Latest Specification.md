@@ -257,7 +257,7 @@ sequenceDiagram
 
 ### Messages (invariant)
 
-The "Remote Simulator Protocol" (henceforth, "RSP") facilitates communication over a TCP connection between an agent and a simulator, for running a simulation session. Messages are written in [CBOR](https://cbor.io/) and are unframed, as CBOR is self-delimiting. Throughout the specification, messages will be presented using CBOR's [Concise Data Description Language (CDDL)](https://datatracker.ietf.org/doc/rfc8610/).
+The "Remote Simulator Protocol" (henceforth, "RSP") facilitates communication over a TCP connection between an agent and a simulator, for running a simulation session. Messages are written in [CBOR](https://cbor.io/) and are framed with the size of the message in bytes. This size appears before the actual message, and is stored as a 32-bit unsigned integer, meaning messages have a maximum size of around 500 megabytes. Throughout the specification, messages will be presented using CBOR's [Concise Data Description Language (CDDL)](https://datatracker.ietf.org/doc/rfc8610/).
 
 All messages sent will be of the form:
 
