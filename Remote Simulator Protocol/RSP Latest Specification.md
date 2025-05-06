@@ -38,9 +38,10 @@ Consider an example problem, with the following PDDL domain:
         (:predicates (at ?location) (reachable ?a ?b))
         (:action move
             :parameters (?from ?to)
-            :precondition (and (at ?from) (or (reachable ?to ?from) (reachable ?from ?to)))
+            :precondition (and (at ?from)
+                          (or (reachable ?to ?from) (reachable ?from ?to)))
             :effect (and (not (at ?from))
-                        (at ?to))))
+                         (at ?to))))
 ```
 
 And a PDDL instance for it:
@@ -50,8 +51,8 @@ And a PDDL instance for it:
         (:domain simple-world)
         (:objects ?a ?b ?c)
         (:init (at ?a)
-                (reachable ?a ?b)
-                (reachable ?b ?c))
+               (reachable ?a ?b)
+               (reachable ?b ?c))
         (:goal (at ?c)))
 ```
 
@@ -296,7 +297,7 @@ problem-setup-response = {
 }
 ```
 
-where `domain` and `problem` are both in the PPDDL-like language PDDLSIM uses, but without any revealable information (`:reveal`). If the simulator does not however support said version, a `session-termination` message should be sent instead, with the `reason` field being undefined.
+where `domain` and `problem` are both in the PDDL-like language PDDLSIM uses, but without any revealables (`:reveal`) or fallible actions (`:fail`).
 
 #### Perception
 
@@ -313,6 +314,21 @@ object = text
 ```
 
 Essentially, the returned information is a partial encoding of the current state, as a set of all predicates that hold true. For example, given state `(west a b), (east b a)`, assuming all information is known to the agent, the resulting payload would be `[{name: "west", assignment: ["a", "b"]}, {name: "east", assignment: ["b", "a"]}}`.
+
+#### Goal tracking
+
+The `goals` request allows the agent to receive information on which goals of the problem it has reached, and which it has yet to reach. This request has a `null` payload. The `goals` response from the simulator has the following payload:
+
+```cddl
+goals-response = {
+    reached: [* goal]
+    unreached: [* goal],
+}
+
+goal = int
+```
+
+Every `goal` integer is a goal index. Simulations problems may have multiple goals, which can be obtained via [Problem setup](#problem-setup). The goal index is a simple index into the list of goals an agent must complete. In case of a single goal, that index will be 0.
 
 #### Get grounded actions
 
