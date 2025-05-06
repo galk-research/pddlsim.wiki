@@ -195,12 +195,12 @@ As we have now solved the problem, the simulator will respond with the closing o
 
 ```cddl
 { ; Simulator to agent (termination message)
-    type: "goal-reached",
+    type: "goals-reached",
     payload: null
 }
 ```
 
-As we have reached the problem's goal, the simulator, instead of acknowleding the `perform-grounded-action` request, terminated the session with a `goal-reached` termination message. See [Session termination](#session-termination) for more information. We should now close the communication channel.
+As we have reached the problem's goal, the simulator, instead of acknowleding the `perform-grounded-action` request, terminated the session with a `goals-reached` termination message. See [Session termination](#session-termination) for more information. We should now close the communication channel.
 
 #### Protocol sequence diagram
 
@@ -249,7 +249,7 @@ sequenceDiagram
     Simulator->>Simulator: is_possible_grounded_action(...): true
     Simulator->>Simulator: apply_grounded_action(...)
     Simulator->>Simulator: is_pair_solved(): true
-    Simulator-->>Agent: goal-reached
+    Simulator-->>Agent: goals-reached
     deactivate Simulator
 ```
 
@@ -359,7 +359,7 @@ grounded-action = {
 object = text
 ```
 
-Then, after applying the grounded action, if the problem is still unsolved, the simulator will send a `perform-grounded-action` response with a `null` payload. If instead, the problem was solved by the grounded action, the simulator will terminate the session with a `goal-reached` termination message.
+Then, after applying the grounded action, if the problem is still unsolved, the simulator will send a `perform-grounded-action` response with a `null` payload. If instead, the problem was solved by the grounded action, the simulator will terminate the session with a `goals-reached` termination message.
 
 As actions in the simulation can have probabilistic effects, it is up to the agent to figure out what precise effect an action had on the environment, by using `perception` requests, and understanding the model of the problem.
 
@@ -367,18 +367,18 @@ As actions in the simulation can have probabilistic effects, it is up to the age
 
 Session termination messages, or simply "termination messages" may be sent by either party to indicate it is forcibly terminating the simulation. After the _transmission_ of one of these messages, the simulator and the agent should close the communication channel. Termination will usually occur because:
 
-- The agent has solved the problem, causing the simulator to terminate the session with a `goal-reached` termination.
+- The agent has solved the problem, causing the simulator to terminate the session with a `goals-reached` termination.
 - Either the agent, or the simulator, have encountered an error, causing them to terminate the session with an `error` termination.
 
 Despite this, termination may occur for any reason, due to either party, and at any time during communication. Therefore, termination messages are not classified as requests or responses.
 
 Throughout this section, we will detail every kind of termination message possible. Note that although in the general case, termination messages may occur for any reason, at any time, and may be sent by either party, some specific kinds of termination messages have specific restrictions on their use.
 
-#### Goal reached
+#### Goals reached
 
-A `goal-reached` termination message should be sent by the _simulator_, to indicate that the agent has solved the problem. The problem can be solved after performing a grounded action (via [the `perform-grounded-action` request](#perform-grounded-actions)), or directly after the start of the simulation, assuming the problem started in a solved state. Once the problem is solved, the simulator should send directly after the agent performs a grounded action (via [the `perform-grounded-action` request](#perform-grounded-actions)). In this case, the simulator must not send the usual `perform-grounded-action-response` message as a response. This termination message is also detailed in the [Perform grounded actions](#perform-grounded-actions) section.
+A `goals-reached` termination message should be sent by the _simulator_, to indicate that the agent has solved the problem. The problem can be solved after performing a grounded action (via [the `perform-grounded-action` request](#perform-grounded-actions)), or directly after the start of the simulation, assuming the problem started in a solved state. Once the problem is solved, the simulator should send directly after the agent performs a grounded action (via [the `perform-grounded-action` request](#perform-grounded-actions)). In this case, the simulator must not send the usual `perform-grounded-action-response` message as a response. This termination message is also detailed in the [Perform grounded actions](#perform-grounded-actions) section.
 
-The payload of a `goal-reached` message is `null`.
+The payload of a `goals-reached` message is `null`.
 
 #### Error (invariant)
 
