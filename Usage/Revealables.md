@@ -1,0 +1,1 @@
+Revealables are a feature PDDL problems in PDDLSIM can use via the `:revealables` requirement.
