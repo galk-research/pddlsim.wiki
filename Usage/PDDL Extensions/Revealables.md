@@ -6,7 +6,7 @@ To illustrate the usage of revealables, let's implement a dungeon with a secret 
 
 ```pddl
 (define (domain dungeon)
-        (:requirements :equality :typing :negative-preconditions)
+        (:requirements :equality :typing :negative-preconditions :disjunctive-preconditions)
         (:types locationed room - object person switch - locationed)
         (:predicates (connected ?a ?b - room ?s - switch)
                      (at ?l - locationed ?r - room)
@@ -86,10 +86,9 @@ Of course, the main reason this problem is so simple to solve, beyond its small 
               goal-room - room
               dummy-switch
               switch-right
-              goal-switch - switch
-              bob - person)
-    (:reveal (at switch-right room-right) :on (at bob room-right)) ; Moved from `:init`
-    (:reveal (at goal-switch room-top) :on (at bob room-top))      ; Moved from `:init`
+              goal-switch - switch)
+    (:reveals (when (at bob room-right) (at switch-right room-right)) ; Moved from `:init`
+              (when (at bob room-top) (at goal-switch room-top)))     ; Moved from `:init`
     (:init (at bob start-room)
            (on dummy-switch)
            (connected start-room room-right dummy-switch)
@@ -99,7 +98,7 @@ Of course, the main reason this problem is so simple to solve, beyond its small 
     (:goal (at bob goal-room)))
 ```
 
-First, we added the `:revealables` requirement to the problem, as we use `:reveal` statements. Then, we moved the parts of `:init` that reveal information on the contents of certain rooms (`room-right` and `room-top`), to `:reveal` statements. Once their condition is activated, the predicates are added to the state, and become like any other predicate in the state.
+First, we added the `:revealables` requirement to the problem, as we use `when` statements. Then, we moved the parts of `:init` that reveal information on the contents of certain rooms (`room-right` and `room-top`), to the `:reveals` section. Once their condition is activated, the predicates are added to the state, and become like any other predicate in the state.
 
 This means that `(at goal-switch room-top)` for example, only becomes true when `(at bob room-right)`. Furthermore, once `(at bob room-right)` no longer holds, `(at goal-switch room-top)` ceases to be true as well: the goal switch "disappears".
 
@@ -127,7 +126,7 @@ Let's now take a look at this problem from the perspective of an agent. First, t
     (:goal (at bob goal-room)))
 ```
 
-In other words, while the agent will know the problem uses `:reveal` statements (see the requirement in the above text), it will not know what precise reveals are used. Let's now show the beginning of a solution to the problem from the agent's perspective, by successively performing actions and running `get_perceived_state` using a hypothetical `SimulationClient`.
+In other words, while the agent will know the problem has a `:reveals` section (see the requirement in the above text), it will not know what precise reveals are used. Let's now show the beginning of a solution to the problem from the agent's perspective, by successively performing actions and running `get_perceived_state` using a hypothetical `SimulationClient`.
 
 With our first `get_perceived_state`, we will see the following state:
 
@@ -176,7 +175,10 @@ Naturally, we can keep going like before, eventually solving the problem.
 In PDDLSIM, the full form of a revealable statement is:
 
 ```
-(:reveal <EFFECT> :on [PROBABILITY] <CONDITION>)
+(when [PROBABILITY] <CONDITION> <EFFECT>)
 ```
 
-where `<EFFECT>` is a grounded effect, `[PROBABILITY]` an optional decimal number representing the revealable's probability and defaulting to `1.0`, and `<CONDITION>` is a grounded condition. Semantically, the statement means "when `<CONDITION>` with probability `[PROBABILITY]`, apply `<EFFECT>` and mark revealable as activated". When the effect is partially probabilistic (see [Probabilistic Effects](Probabilistic-Effects)), the revealable's result will naturally be random.
+where `<CONDITION>` is a grounded condition, `[PROBABILITY]` an optional decimal number representing the revealable's probability and defaulting to `1.0`, and `<EFFECT>` is a grounded effect. Semantically, the statement means "when `<CONDITION>` with probability `[PROBABILITY]`, apply `<EFFECT>` and mark revealable as activated". When the effect is partially probabilistic (see [Probabilistic Effects](Probabilistic-Effects)), the revealable's result will naturally be random. Finally, conditions are tested only:
+
+- At the beginning of simulation
+- On every *successful* action by the agent (meaning the action didn't fail due to [fallible actions](Fallible-Actions))
