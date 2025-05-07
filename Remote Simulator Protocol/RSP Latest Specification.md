@@ -297,7 +297,7 @@ problem-setup-response = {
 }
 ```
 
-where `domain` and `problem` are both in the PDDL-like language PDDLSIM uses, but without any revealables (`:reveal`) or fallible actions (`:fail`).
+where `domain` and `problem` are both in the PDDL-like language PDDLSIM uses, but without any revealables (`:reveals`) or fallible actions (`:fails`).
 
 #### Perception
 
