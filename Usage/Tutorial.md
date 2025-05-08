@@ -132,7 +132,7 @@ With this in mind, let's see the implementation of this function:
 
 ```python
 from pddlsim.remote.client import (
-    DeadEndAction,
+    GiveUpAction,
     SimulationAction,
     SimulationClient,
 )
@@ -142,7 +142,7 @@ async def get_next_action(simulation: SimulationClient) -> SimulationAction:
 
     match len(options):
         case 0:
-            return DeadEndAction()
+            return GiveUpAction.from_dead_end()
         case 1:
             return options[0]
         case _:
@@ -151,7 +151,7 @@ async def get_next_action(simulation: SimulationClient) -> SimulationAction:
 
 As one can see, we use the simulation client to get all possible grounded actions for this time step, which we will then supply into `pick_grounded_action`. Before this however, we split into three cases:
 
-- If there are no valid actions, we give up with a `DeadEndAction` (a `SimulationAction` but not a `GroundedAction`)
+- If there are no valid actions, we give up with a `GiveUpAction` (a `SimulationAction` but not a `GroundedAction`)
 - In case we have no need for choice (only 1 possible action), we return that action
 - Otherwise, we supply the options we got from the simulation into `pick_grounded_action`
 
@@ -162,7 +162,7 @@ termination = await local_simulator.simulate(
     with_no_initializer(get_next_action)
 )
 
-if termination.is_goal_reached():
+if termination.is_goals_reached():
     print("Success!")
 else:
     print(f"Failure!: {termination}")
@@ -187,7 +187,7 @@ from collections.abc import Sequence
 
 from pddlsim.parser import parse_domain, parse_problem
 from pddlsim.remote.client import (
-    DeadEndAction,
+    GiveUpAction,
     SimulationAction,
     SimulationClient,
     with_no_initializer,
@@ -207,7 +207,7 @@ async def get_next_action(simulation: SimulationClient) -> SimulationAction:
 
     match len(options):
         case 0:
-            return DeadEndAction()
+            return GiveUpAction.from_dead_end()
         case 1:
             return options[0]
         case _:
@@ -227,7 +227,7 @@ async def main() -> None:
         with_no_initializer(get_next_action)
     )
 
-    if termination.is_goal_reached():
+    if termination.is_goals_reached():
         print("Success!")
     else:
         print(f"Failure!: {termination}")
@@ -326,7 +326,7 @@ termination = await act_in_simulation(
 where `termination` is again, a `SessionTermination` object. Like previously, we can branch on its value, and print an output accordingly:
 
 ```python
-if termination.is_goal_reached():
+if termination.is_goals_reached():
     print("Success!")
 else:
     print(f"Failure!: {termination}")
