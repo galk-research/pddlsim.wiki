@@ -25,7 +25,7 @@ To illustrate the usage of revealables, let's implement a dungeon with a secret 
         :precondition (and (at ?p ?r)
                            (at ?s ?r)
                            (not (on ?s)))
-        :effect (on ?s)))     
+        :effect (on ?s)))
 ```
 
 Essentially, the dungeon domain consists of three parts:
