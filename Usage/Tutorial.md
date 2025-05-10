@@ -1,7 +1,7 @@
 Welcome! PDDLSIM is a library for simulating PDDL problems, and interacting with them via agents. In this short tutorial, we will cover the basics of using PDDLSIM.
 
 > [!TIP]
->Just want to see some examples? See [the examples folder](../blob/main/examples)
+> Looking for the API reference? Its [here](https://galk-research.github.io/pddlsim).
 
 ## Installation
 
@@ -115,7 +115,7 @@ Finally, we need to use `LocalSimulator`'s `simulate` method to simulate this pr
 import random
 from collections.abc import Sequence
 
-from pddlsim.simulation import GroundedAction
+from pddlsim.ast import GroundedAction
 
 
 def pick_grounded_action(
@@ -193,7 +193,7 @@ from pddlsim.remote.client import (
     with_no_initializer,
 )
 from pddlsim.local import LocalSimulator
-from pddlsim.simulation import GroundedAction
+from pddlsim.ast import GroundedAction
 
 
 def pick_grounded_action(
@@ -375,7 +375,8 @@ we need the `configuration` to give up once we reach `max_steps`, the `client` b
 With our agent's state defined, let's now use it to define the core subroutine in our agent's operation: determining if a given grounded action will take us to the previous state:
 
 ```python
-from pddlsim.simulation import GroundedAction, Simulation
+from pddlsim.ast import GroundedAction
+from pddlsim.simulation import Simulation
 
 
 async def _is_action_backtracking(
@@ -452,7 +453,8 @@ from pddlsim.remote.client import (
     SimulationClient,
     act_in_simulation,
 )
-from pddlsim.simulation import GroundedAction, Simulation
+from pddlsim.ast import GroundedAction
+from pddlsim.simulation import Simulation
 from pddlsim.state import SimulationState
 
 
