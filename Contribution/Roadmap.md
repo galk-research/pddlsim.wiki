@@ -1,8 +1,6 @@
 ## Critical issues to be resolved for version `0.2.0`
 
-- Full "Usage" documentation:
-    - Document all PDDL extensions
-    - Write all empty pages
+- Write all empty pages
 - Report cards, and maybe a more general framework for summary statistics
 
 ## Nice-to-haves
