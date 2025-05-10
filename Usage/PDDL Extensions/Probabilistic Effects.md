@@ -1,4 +1,4 @@
-Probabilistic effects are a feature in PDDLSIM that problems can use via the `:probabilistic-effects`[^1] requirement. Probabilistic effects allow actions to affect the state of the problem in unpredictable ways, by having some part of an action's effects be chosen at random.
+Probabilistic effects are a feature in PDDLSIM that domains can use via the `:probabilistic-effects`[^1] requirement. Probabilistic effects allow actions to affect the state of the problem in unpredictable ways, by having some part of an action's effects be chosen at random.
 
 ## Syntax and semantics
 
