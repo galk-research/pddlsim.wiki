@@ -13,7 +13,12 @@ pip install pddlsim
 ```
 
 ## Usage
+
 A guide on using PDDLSIM for simulating domain-problem pairs, and creating agents exists in the wiki. To start, see [the tutorial](Tutorial).
+
+## API reference
+
+An online API reference for PDDLSIM is available [here](https://galk-research.github.io/pddlsim).
 
 ## Contributing
 

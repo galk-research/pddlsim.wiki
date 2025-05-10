@@ -623,4 +623,4 @@ Following this tutorial, you should now have a good understanding of the core ca
 - Dealing with problems containing hidden information, and defining such problems (see [Revealables](Revealables) and [Fallible Actions](Fallible-Actions))
 - Using off-the-shelf planners in your agents (see [Using Planners](Using-Planners))
 
-If you prefer just learning by example, do also make sure to check [the examples folder](../blob/main/examples), which contains example agents, simulation code, etc. In the future, API documentation created from docstrings will also be available.
+If you prefer just learning by example, do also make sure to check [the examples folder](../blob/main/examples), which contains example agents, simulation code, etc. Finally, an API reference for PDDLSIM is [available online](https://galk-research.github.io/pddlsim).
