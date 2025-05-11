@@ -7,14 +7,14 @@ To illustrate using multiple goals in a problem, let's make a domain-problem pai
 ```pddl
 (define (domain mueseum)
         (:requirements :typing :equality :negative-preconditions)
-        (:typing person exhibit)
+        (:types person exhibit)
         (:predicates (at ?p - person ?e - exhibit))
         (:action visit
          :parameters (?p - person ?from ?to - exhibit)
-         :precondition (at ?p ?from)
-                       (not (= ?from ?to))
+         :precondition (and (at ?p ?from)
+                       (not (= ?from ?to)))
          :effect (and (at ?p ?to)
-                      (not (at ?p from)))))
+                      (not (at ?p ?from)))))
 ```
 
 With this, let's now define a problem utilizing multiple goals, to specify a mueseum with multiple exhibits, as well as multiple visitors in it, each of them wanting to visit different exhibits:
@@ -32,7 +32,7 @@ With this, let's now define a problem utilizing multiple goals, to specify a mue
               bob - person)
     (:init (at bob lobby)
            (at emily lobby))
-    (:goals (at emily da-vinchi-exhibit)    ; Note the usage of `:goals` here instead of `:goal`
+    (:goals (at emily da-vinci-exhibit)    ; Note the usage of `:goals` here instead of `:goal`
             (at emily aerodynamics-exhibit)
             (at bob make-room-exhibit)
             (at bob automorphia-exhibit)))
