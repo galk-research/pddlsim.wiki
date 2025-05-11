@@ -5,7 +5,7 @@ Specifically, PDDLSIM currently employs [Answer Set Programming (ASP)](https://e
 ## Overview of the GGA solving process
 
 > [!NOTE]
-> Beyond this point, at least basic working knowledge of Answer Set Programming is assumed. Without it, things won't make much sense.
+> Beyond this point, at least a basic working knowledge of Answer Set Programming is assumed. Without it, things won't make much sense.
 
 In order to solve perform a GGA operation, PDDLSIM first creates an ASP problem, which is composed of several parts, the creation of which will be detailed later:
 
