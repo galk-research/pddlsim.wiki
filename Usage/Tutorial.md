@@ -620,7 +620,7 @@ if __name__ == "__main__":
 Following this tutorial, you should now have a good understanding of the core capabilities of PDDLSIM, and how using it actually looks like. If interested however, you may wish to learn about more specific parts of using PDDLSIM, such as:
 
 - Interacting with problems containing multiple goals (see [Multiple Goals](Multiple-Goals))
-- Interacting with `Domain` and `Problem` objects defined in `pddlsim.ast` to query/generate/modify domains and problems (see [Domain And Problem Objects](Domain-And-Problem-Objects))
+- Interacting with `Domain` and `Problem` objects defined in `pddlsim.ast` to query/generate/modify domains and problems (see the [API reference](https://galk-research.github.io/pddlsim/ast.html))
 - Understanding probabilistic effects (see [Probabilistic Effects](Probabilistic-Effects))
 - Dealing with problems containing hidden information, and defining such problems (see [Revealables](Revealables) and [Fallible Actions](Fallible-Actions))
 - Using off-the-shelf planners in your agents (see [Using Planners](Using-Planners))
