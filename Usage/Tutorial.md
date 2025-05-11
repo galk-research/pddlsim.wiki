@@ -158,22 +158,18 @@ As one can see, we use the simulation client to get all possible grounded action
 By wrapping this function with `with_no_intializer`, we can get a valid input to the `LocalSimulator`'s `simulate` method. Speaking of which, let's now do that:
 
 ```python
-termination = await local_simulator.simulate(
+summary = await local_simulator.simulate(
     with_no_initializer(get_next_action)
 )
-
-if termination.is_goals_reached():
-    print("Success!")
-else:
-    print(f"Failure!: {termination}")
+print(summary)
 ```
 
-After finishing the simulation, the local simulator returns us an object of type `SessionTermination`, representing how the simulation ended: this can be by a success from the agent, i.e., with the goal being reached, by encountering some internal error, etc. Here, we just check to see if we solved the problem, and show a message accordingly.
+After finishing the simulation, the local simulator returns us an object of type `SessionSummary`, representing a summary of the simulation. Here, we just print it, giving a textual representation of how the session ended.
 
 Running this program, eventually, we will see an output like:
 
 ```
-Success!
+success
 ```
 
 As the problem we are simulating has no dead ends, eventually, our random agent will solve the problem.
@@ -223,14 +219,10 @@ async def main() -> None:
         domain, problem
     )
 
-    termination = await local_simulator.simulate(
+    summary = await local_simulator.simulate(
         with_no_initializer(get_next_action)
     )
-
-    if termination.is_goals_reached():
-        print("Success!")
-    else:
-        print(f"Failure!: {termination}")
+    print(summary)
 
 
 if __name__ == "__main__":
@@ -287,7 +279,7 @@ Of course, even with the code as it stands from the last section, we have one mo
 ```python
 from pddlsim.local import simulate_domain_problem_pair
 
-termination = await simulate_domain_problem_pair(
+summary = await simulate_domain_problem_pair(
     domain,
     problem,
     with_no_initializer(get_next_action)
@@ -299,7 +291,7 @@ Or with the same idea from the previous section:
 ```python
 from pddlsim.local import simulate_domain_problem_pair_from_files
 
-termination = await simulate_domain_problem_pair_from_files(
+summary = await simulate_domain_problem_pair_from_files(
     "domain.pddl",
     "problem.pddl",
     with_no_initializer(get_next_action)
@@ -316,21 +308,14 @@ Because we have already implemented an agent in the last section (See [A first p
 from pddlsim.remote.client import act_in_simulation, with_no_initializer
 
 
-termination = await act_in_simulation(
+summary = await act_in_simulation(
     HOST,
     PORT,
     with_no_initializer(get_next_action),
 )
 ```
 
-where `termination` is again, a `SessionTermination` object. Like previously, we can branch on its value, and print an output accordingly:
-
-```python
-if termination.is_goals_reached():
-    print("Success!")
-else:
-    print(f"Failure!: {termination}")
-```
+where `summary` is again, a `SessionSummary` object. Like previously, we can print it to get a simple output.
 
 As one can see, there aren't many differences in terms of approach, between local and remote simulation. The APIs are mostly the same, and use the same constructs.
 
@@ -515,14 +500,12 @@ class AgentConfiguration:
 
 async def main() -> None:
     port = int(input("What port to connect to? (0-65535): "))
-    termination = await act_in_simulation(
+    summary = await act_in_simulation(
         "127.0.0.1",
         port,
         AgentConfiguration(300).initialize,
     )
-
-    print(f"Finished with: {termination}")
-
+    print(summary)
 
 if __name__ == "__main__":
     asyncio.run(main())
