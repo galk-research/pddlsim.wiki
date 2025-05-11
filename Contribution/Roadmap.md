@@ -1,6 +1,6 @@
 ## Critical issues to be resolved for version `0.2.0`
 
-- Report cards, and maybe a more general framework for summary statistics
+- Rework all tests in the `tests/` directory, as they are outdated, and won't even run
 
 ## Nice-to-haves
 
