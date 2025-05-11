@@ -1,6 +1,5 @@
 ## Critical issues to be resolved for version `0.2.0`
 
-- Write all empty pages
 - Report cards, and maybe a more general framework for summary statistics
 
 ## Nice-to-haves
