@@ -359,7 +359,7 @@ grounded-action = {
 object = text
 ```
 
-Then, after applying the grounded action, if the problem is still unsolved, the simulator will send a `perform-grounded-action` response with a `null` payload. If instead, the problem was solved by the grounded action, the simulator will terminate the session with a `goals-reached` termination message.
+Then, after applying the grounded action, if the problem is still unsolved, the simulator will send a `perform-grounded-action` response with a `bool` payload, representing if the action completed successfully, i.e., wasn't failed due to an action fallibility. If instead, the problem was solved by the grounded action, the simulator will terminate the session with a `goals-reached` termination message.
 
 As actions in the simulation can have probabilistic effects, it is up to the agent to figure out what precise effect an action had on the environment, by using `perception` requests, and understanding the model of the problem.
 
