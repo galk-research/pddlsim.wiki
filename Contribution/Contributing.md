@@ -52,7 +52,7 @@ This process again makes code reviews easier, makes it easier to split contribut
 
 ## Step 8: Test your changes
 
-Before submitting your contribution for review via a pull request, it is important to make sure the new codebase still works as intended. This means two things:
+After making your changes, it is important to make sure the new codebase still works as intended. This means two things:
 
 1. Existing tests should not fail.
 2. If any new APIs were added to the codebase, they should assuredly work as intended.
@@ -84,6 +84,10 @@ pytest --benchmark-only
 > This command will default to comparing against the previous benchmark run, which you should have run before, as described in [Step 5](#step-5-run-benchmarks-once).
 
 If you need to, you can also run `pytest` custom arguments. Note however that PDDLSIM has some default CLI parameters applied, to make command simpler. You can find these in the root `pyproject.toml` file, under the `[tool.pytest.ini_options]` table.
+
+## Step 9: Document your changes
+
+Before submitting your contribution for review via a pull request, it is important to document them. For any new, public items you've added, make sure to add PEP-compliant docstrings. If adding features requiring a highly complicated implementation, consider also writing a page about your feature implementation in the wiki, such as the [ASP Based Successor Generation](ASP-Based-Successor-Generation) page. If adding novel PDDL features, consider adding a page to the wiki in the `Usage/PDDL Extensions` folder. If you intend to add a page to the wiki, do read the [Writing The Wiki](Writing-The-Wiki) page.
 
 ## Final step: Submit pull request
 
