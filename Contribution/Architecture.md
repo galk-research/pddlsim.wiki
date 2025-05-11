@@ -76,13 +76,17 @@ Implementation of an RSP server.
 > [!NOTE]
 > **Architectural invariant**: Only AST types that directly appear in validation errors should subclass `Locationed`.
 
-### `src/pddlsim/asp.py`
+### `src/pddlsim/_asp.py`
 
 Code for constructing an ASP program to find groundings of a PDDL action definition, to be run by Clingo.
 
 ### `src/pddlsim/state.py` and `src/pddlsim/simulation.py`
 
 Implementation of a PDDL simulator.
+
+### `src/pddlsim/local.py`
+
+Code to simplify running local PDDLSIM simulations.
 
 ## Error handling
 
