@@ -103,9 +103,10 @@ Now that we have a parsed domain-problem pair, we can move on to simulation. Bec
 
 ```python
 from pddlsim.local import LocalSimulator
+from pddlsim.remote.server import SimulatorConfiguration
 
-local_simulator = await LocalSimulator.from_domain_problem_pair(
-    domain, problem
+local_simulator = await LocalSimulator.from_configuration(
+    SimulatorConfiguration(domain, problem)
 )
 ```
 
@@ -190,6 +191,7 @@ from pddlsim.remote.client import (
 )
 from pddlsim.local import LocalSimulator
 from pddlsim.ast import GroundedAction
+from pddlsim.remote.server import SimulatorConfiguration
 
 
 def pick_grounded_action(
@@ -215,8 +217,8 @@ async def main() -> None:
         domain = parse_domain(domain_file.read())
         problem = parse_problem(problem_file.read(), domain)
 
-    local_simulator = await LocalSimulator.from_domain_problem_pair(
-        domain, problem
+    local_simulator = await LocalSimulator.from_configuration(
+        SimulatorConfiguration(domain, problem)
     )
 
     summary = await local_simulator.simulate(
@@ -262,13 +264,14 @@ domain, problem = parse_domain_problem_pair_from_files("domain.pddl", "problem.p
 
 This particular function also has a more flexible alternative that doesn't assume you want to parse files, but instead allows you to parse arbitrary strings: `parse_domain_problem_pair`.
 
-Finally however, `LocalSimulator` itself actually has one more shortcut to allow us to shorten this code even further:
+Finally however, `SimulatorConfiguration` itself actually has one more shortcut to allow us to shorten this code even further:
 
 ```python
 from pddlsim.local import LocalSimulator
+from pddlsim.remote.server import SimulatorConfiguration
 
-local_simulator = await LocalSimulator.from_domain_problem_pair_files(
-    "domain.pddl", "problem.pddl"
+local_simulator = await LocalSimulator.from_configuration(
+    SimulatorConfiguration.from_domain_and_problem_files("domain.pddl", "problem.pddl")
 )
 ```
 
@@ -277,23 +280,25 @@ local_simulator = await LocalSimulator.from_domain_problem_pair_files(
 Of course, even with the code as it stands from the last section, we have one more inefficiency: we store a local simulator variable, only to use to just once. In this case, we could instead directly run a simulation from a domain and problem, like so:
 
 ```python
-from pddlsim.local import simulate_domain_problem_pair
+from pddlsim.local import simulate_configuration
+from pddlsim.remote.server import SimulatorConfiguration
 
-summary = await simulate_domain_problem_pair(
-    domain,
-    problem,
+summary = await simulate_configuration(
+    SimulatorConfiguration(domain, problem),
     with_no_initializer(get_next_action)
 )
 ```
 
-Or with the same idea from the previous section:
+Or using the `SimulatorConfiguration.from_domain_and_problem_files` idea from the previous section:
 
 ```python
 from pddlsim.local import simulate_domain_problem_pair_from_files
 
-summary = await simulate_domain_problem_pair_from_files(
-    "domain.pddl",
-    "problem.pddl",
+from pddlsim.local import simulate_configuration
+from pddlsim.remote.server import SimulatorConfiguration
+
+summary = await simulate_configuration(
+    SimulatorConfiguration.from_domain_and_problem_files("domain.pddl", "problem.pddl"),
     with_no_initializer(get_next_action)
 )
 ```
@@ -516,10 +521,9 @@ if __name__ == "__main__":
 We've already seen how to use PDDLSIM for creating a simulation client. Creating the other side of this pair, a simulation serverr, is also fairly simple to do in PDDLSIM. Generally, creating a server is done using the `start_simulation_server` function, or its deriatives. Here is a simple usage example:
 
 ```python
-from pddlsim.remote.server import start_simulation_server
+from pddlsim.remote.server import start_simulation_server, SimulatorConfiguration
 
-
-await start_simulation_server(domain, problem, host)  # Server is up to serve incoming clients
+await start_simulation_server(SimulatorConfiguration(domain, problem), host)  # Server is up to serve incoming clients
 ```
 
 `domain` and `problem` can be obtained by using `pddlsim.parser`. What about `host` however? `host` is the address of the network interface to host the server on. For example, `127.0.0.1` is the loopback interface, which only allows programs on the actual machine to connect through it. You can make your server usable by others on your local network by supplying your computer's private IP address.
@@ -544,21 +548,12 @@ And looking for an interface like `eno1`: specifically, `BROADCAST` and `MULTICA
 Here, the IP address is pointed to with the arrow (`-->`). If you wish to expose your server to computers on other networks, you will have to port-forward the connection, for which there are many guides online. Once you finish port-forwarding, you will need to specify the IP address and port used on your router. Luckily, `start_simulation_server` also let's you specify a port, like so:
 
 ```python
-from pddlsim.remote.server import start_simulation_server
+from pddlsim.remote.server import start_simulation_server, SimulatorConfiguration
 
-
-await start_simulation_server(domain, problem, host, port)  # Server is up to serve incoming clients
+await start_simulation_server(SimulatorConfiguration(domain, problem), host, port)  # Server is up to serve incoming clients
 ```
 
-Finally, like other interfaces in PDDLSIM, we also have a version of `start_simulation_server` that takes in PDDL file paths directly:
-
-
-```python
-from pddlsim.remote.server import start_simulation_server_from_files
-
-
-await start_simulation_server_from_files("domain.pddl", "problem.pddl", host)  # Server is up to serve incoming clients
-```
+Likewise, we can again use `SimulatorConfiguration`'s `from_domain_and_problem_files` method if we wish, for construction.
 
 Once we create a server, one useful thing to do, is activate logging for it, so that we can tell what it is doing at any point in time. PDDLSIM has support for Python's `logging` library, and so logging is as simple as running:
 
@@ -576,7 +571,7 @@ or a similar invocation.
 import asyncio
 import logging
 
-from pddlsim.remote.server import start_simulation_server_from_files
+from pddlsim.remote.server import start_simulation_server, SimulatorConfiguration
 
 
 HOST = "127.0.0.1
@@ -584,9 +579,8 @@ PORT = None
 
 
 async def main() -> None:
-    await start_simulation_server_from_files(
-        "domain.pddl",
-        "instance.pddl",
+    await start_simulation_server(
+        SimulatorConfiguration.from_domain_and_problem_files("domain.pddl", "instance.pddl"),
         HOST,
         PORT,
     )
