@@ -51,8 +51,8 @@ Here we have a navigation problem consisting of a chain of interconnected rooms,
               room-3
               goal-room - room
               bob - person)
-    (:fails (:action (move _ _ _) :on 0.5 (at bob room-2))
-            (:action (move _ _ _) :on 0.6 (at bob room-3)))
+    (:fails (:action (move ?x ?y ?z) :on 0.5 (at bob room-2))
+            (:action (move ?x ?y ?z) :on 0.6 (at bob room-3)))
     (:init (at bob start-room)
            (connected start-room room-1)
            (connected room-1 room-2)
@@ -61,9 +61,9 @@ Here we have a navigation problem consisting of a chain of interconnected rooms,
     (:goal (at bob goal-room)))
 ```
 
-As one can see from the definitions in the `:fails` section, whenever `bob` is in a sticky room, any `move` action, as the `_` specifies the value for that parameter in the grounded action doesn't matter, will have some probability to fail (the number specified).
+As one can see from the definitions in the `:fails` section, whenever `bob` is in a sticky room, any `move` action, as the variables specify the value for that parameter in the grounded action doesn't matter, will have some probability to fail (the number specified).
 
-Naturally, instead of `_`, we can use actual objects, to constrain the actions that the fallibility applies to. Let's add additional requirements, so that only moves from the sticky room, to the room up ahead, will have the ability to fail:
+Naturally, instead of variables, we can use actual objects, to constrain the actions that the fallibility applies to. Let's add additional requirements, so that only moves from the sticky room, to the room up ahead, will have the ability to fail:
 
 ```pddl
 (define (problem straight-line)
@@ -75,8 +75,8 @@ Naturally, instead of `_`, we can use actual objects, to constrain the actions t
               room-3
               goal-room - room
               bob - person)
-    (:fails (:action (move _ _ room-3) :on 0.5 (at bob room-2))     ; Note the change
-            (:action (move _ _ goal-room) :on 0.6 (at bob room-3))) ; Note the change
+    (:fails (:action (move ?x ?y room-3) :on 0.5 (at bob room-2))     ; Note the change
+            (:action (move ?x ?y goal-room) :on 0.6 (at bob room-3))) ; Note the change
     (:init (at bob start-room)
            (connected start-room room-1)
            (connected room-1 room-2)
@@ -92,7 +92,7 @@ Here, we constrain the `?to` parameter of `move` to the room ahead: For `room-2`
 To specify fallible actions, the `:fails` section is used. Each item in the section represents a separate case for action fallibility, which are written like so:
 
 ```
-(:action <GROUNDED-ACTION-SCHEMATIC> :on [PROBABILITY] <CONDITION>)
+(:action <GROUNDED-ACTION-SCHEMATIC> :on >PROBABILITY> <CONDITION>)
 ```
 
-where `<GROUNDED-ACTION-SCHEMATIC>` a grounded action (written as the action name, followed by its grounding, enclosed in parentheses), where some parameters may be replaced by placeholders, `[PROBABILITY]` is an optional failure probability, which, assuming `<CONDITION>` holds, specifies the probability to actually fail the action. `[PROBABILITY]` is `1.0` (always fail) when not specified.
+where `<GROUNDED-ACTION-SCHEMATIC>` a grounded action (written as the action name, followed by its grounding, enclosed in parentheses), where some parameters may be replaced by variables, and `<PROBABILITY>` is the failure probability, which, assuming `<CONDITION>` holds, specifies the probability to actually fail the action.
