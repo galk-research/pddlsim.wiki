@@ -1,4 +1,4 @@
-Revealables are a feature in PDDLSIM that problems can use via the `:revealables` requirement. Revealables allow you to change the state of a problem once some condition holds true. Revealables are one of two features in PDDLSIM (the other being [fallible actions](Fallible-Actions)) that are considered "hidden information", i.e., the agent will know they are used, but not in which actual way. Typically, revealables are used to implement "secrets", such as hidden treasure in a maze, a secret opening in a dungeon, etc.
+Revealables are a feature in PDDLSIM that problems can use via the `:revealables` requirement. Revealables allow you to change the state of a problem once some condition holds true. Revealables are one of two features in PDDLSIM (the other being [fallible actions](Fallible-Actions)) that are considered "hidden information", i.e., the agent will know they are used, but not in which actual way (by default). Typically, revealables are used to implement "secrets", such as hidden treasure in a maze, a secret opening in a dungeon, etc.
 
 ## A dungeon example
 
