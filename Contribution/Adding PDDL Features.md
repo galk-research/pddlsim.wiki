@@ -40,7 +40,7 @@ What we want to do, ultimately, is to extend that alias. Looking at other condit
 type Condition[A: Argument] = (
     AndCondition[A]
     | OrCondition[A]
-    | XORCondition[A]
+    | XORCondition[A]       # New!
     | NotCondition[A]
     | EqualityCondition[A]
     | Predicate[A]
@@ -75,6 +75,7 @@ class AndCondition[A: Argument]:
 Indeed, this is fairly simple! It just stores a list of subconditions. For `and`, all of them must be true for the condition to be considered true, but of course, in our case, things are a bit different. Regardless, this won't impact things much at the AST level, which is just about storing and validating data. Let's now make our `XORCondition[A]`, placing it near the other condition type definitions:
 
 ```py
+# New!
 @dataclass(frozen=True)
 class XORCondition[A: Argument]:
     """Represents an exclusive disjunction (`xor`) of PDDL conditions."""
