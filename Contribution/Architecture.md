@@ -21,7 +21,7 @@ Naturally, local simulation requires both of these (excluding hosting informatio
 
 ## Entry points
 
-- For the server, it is `pddlsim.remote.server._server_constructor`. This setups a callable that is invoked on connection to the server.
+- For the server, it is `pddlsim.remote.server.start_simulation_server`. This setups a handler that is invoked on connection to the server.
 - For the client, it is `pddlsim.remote.client.act_in_simulation`. Most of the logic is in `SimulationClient` though.
 - For parsing, the entry points are `pddlsim.parser.parse_domain` and `pddlsim.parser.parse_problem`. These then invoke the Lark-based parser. 
 
@@ -59,6 +59,10 @@ Implementation of an RSP server.
 > [!NOTE]
 > **Architectural invariant**: The RSP server has no direct state, and instead takes its state via parameters for different request handlers.
 
+### `src/pddlsim/local.py`
+
+Code to simplify running local PDDLSIM simulations.
+
 ### `src/pddlsim/_serde.py`
 
 (De)serialization primitives, mainly used for RSP implementation.
@@ -84,9 +88,12 @@ Code for constructing an ASP program to find groundings of a PDDL action definit
 
 Implementation of a PDDL simulator.
 
-### `src/pddlsim/local.py`
+### `src/pddlsim/agents/`
 
-Code to simplify running local PDDLSIM simulations.
+Module containing example "ready-made" agents that can be used for interacting with simulations. The agents aren't state-of-the-art or anything even close, but rather designed to be educational.
+
+> [!NOTE]
+> **Architectural invariant**: Each agent file must contain a `SAMPLE_INITIALIZER` constant of type `AgentInitializer`, which should be a pre-configured agent initializer for general use.
 
 ## Error handling
 
