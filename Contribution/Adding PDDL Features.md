@@ -350,4 +350,160 @@ def does_condition_hold(self, condition: Condition[Object]) -> bool:
             return self._does_atom_hold(condition)
 ```
 
-Python booleans are subclasses of `int`, and so we can simply run `sum` on them, returning the number of true subconditions. We then just make sure the number of true subconditions is odd, with `x & 1 == 1`. With this implementation here, we conclude our tutorial. We have extended PDDLSIM with a new PDDL feature. Naturally, for different kinds of features, more extensive, or different work, may be needed, but we hope this tutorial helps make the overall process clearer. Finally, before even considering to implement new features: consider if they are really necessary, and flesh-out most of their details. Often, a feature will first be discussed, and only once consensus will be reached, will implementation begin. The main exception to this are implementing standard PDDL features (e.g., `:existential-preconditions`).
+Python booleans are subclasses of `int`, and so we can simply run `sum` on them, returning the number of true subconditions. We then just make sure the number of true subconditions is odd, with `x & 1 == 1`.
+
+## Step 5?: Modifying the ASP translation process
+
+Unfortunately, we are still not done, as our feature modifies PDDLSIM's `Condition`s, and therefore interacts with the [Get Grounded Actions](ASP-Based-Successor-Generation) operation, which, among other things, relies on translating an action's precondition into a set of ASP rules. Modifying the ASP translation process is quite technical, but usually not required. Unfortunately, such is not the case here.
+
+> [!NOTE]
+> We assume you have fully read [ASP Based Successor Generation](ASP-Based-Successor-Generation), and have a good understanding of ASP and Clingo.
+
+In the `_asp` module, we will only need to modify `_add_condition_to_asp_part`, as well as `ASPPart` (as we will be generating new kinds of ASP code). `_add_condition_to_asp_part` is quite a big function, but we only care about the `match` part of it:
+
+```py
+match condition:
+        case AndCondition(subconditions):
+            ...
+        case OrCondition(subconditions):
+            ...
+        case NotCondition(base_condition):
+            ...
+        case Predicate(name=name, assignment=assignment):
+            ...
+        case EqualityCondition(left_side=left_side, right_side=right_side):
+            ...
+```
+
+Specifically, we will need to extend this `match` with a case for `XORCondition`. Before we do that however, let's first consider how we would actually implement XOR-conditions in the ASP rule lowering. For a set of subconditions, we want the rule to activate only when the number of subconditions that are true is odd. In other words, when the number of subrules that are true is odd. Luckily, we can express such an idea using ASP aggregates. Assuming we have subrules `s1` to `sn`, and our rule is `r`, we can write the following:
+
+```lp
+r :- N { s1 ; ... ; sn } N, N % 2 == 1
+```
+
+where `...` is of course appropriately replaced. Going over this, we require the `#count` of true subrules to be equal to `N`, where `N` must be of odd parity (second part). Why the roundabout construction? Unfortunately, without extensions, Clingo has no support for parity aggregates, so we have to approach things in this way. This is a bit slow, but the price we must pay as again, Clingo has no native support for what we are doing.
+
+Let's now go about adding support for this kind of construction in `ASPPart`. The closest thing we currently have, is `add_single_instantiation_constraint`, which also uses aggregates. It looks like so:
+
+```py
+def add_single_instantiation_constraint(
+    self, literal: LiteralAST, conditions: Sequence[LiteralAST]
+) -> None:
+    self._add_fact(
+        clingo.ast.Aggregate(
+            self.next_location(),
+            clingo.ast.Guard(
+                clingo.ast.ComparisonOperator.Equal,
+                clingo.ast.SymbolicTerm(
+                    self.next_location(), clingo.Number(1)
+                ),
+            ),
+            [
+                clingo.ast.ConditionalLiteral(
+                    self.next_location(), literal, conditions
+                )
+            ],
+            clingo.ast.Guard(
+                clingo.ast.ComparisonOperator.Equal,
+                clingo.ast.SymbolicTerm(
+                    self.next_location(), clingo.Number(1)
+                ),
+            ),
+        )
+    )
+```
+
+And corresponds to the aggregate `1 { l1; ... ; ln } 1`, where `l1` to `ln` are simply the literals in the aggregate, and `...` is replaced accordingly. With this in mind, let's create the new method:
+
+```py
+# New!
+def add_xor_rule(
+    self, head: LiteralAST, literals: Sequence[LiteralAST]
+) -> None:
+    number = self.create_variable("N")
+
+    aggregate = LiteralAST(
+        clingo.ast.Aggregate(
+            self.next_location(),
+            clingo.ast.Guard(
+                clingo.ast.ComparisonOperator.Equal,
+                number,
+            ),
+            literals,
+            clingo.ast.Guard(
+                clingo.ast.ComparisonOperator.Equal,
+                number,
+            ),
+        )
+    )
+
+    one = clingo.ast.SymbolicTerm(
+        self.next_location(), clingo.Number(1)
+    )
+
+    two = clingo.ast.SymbolicTerm(
+        self.next_location(), clingo.Number(2)
+    )
+
+    remainder = clingo.ast.BinaryOperation(self.next_location(), clingo.ast.BinaryOperator.Modulo, number, two)
+
+    parity_constraint = self._create_literal(
+        clingo.ast.Comparison(
+            remainder,
+            [
+                clingo.ast.Guard(
+                    clingo.ast.ComparisonOperator.Equal, 
+                    one,
+                )
+            ],
+        ),
+        True,
+    )
+
+    self.add_rule(
+        head,
+        [
+            aggregate,
+            parity_constraint
+        ]
+    )
+```
+
+Let's use this new method for our `XORCondition` `match`-`case` implementation now:
+
+```py
+match condition:
+        case AndCondition(subconditions):
+            ...
+        case OrCondition(subconditions):
+            ...
+        # New!
+        case XORCondition(subconditions):
+            subcondition_ids = (
+                _add_condition_to_asp_part(
+                    subcondition,
+                    part,
+                    rule_id_allocator,
+                    variable_id_allocator,
+                    object_id_allocator,
+                    predicate_id_allocator,
+                )
+                for subcondition in subconditions
+            )
+
+            part.add_xor_rule(
+                head,
+                [
+                    part.create_constant_literal(str(subcondition_id))
+                    for subcondition_id in subcondition_ids
+                ],
+            )
+        case NotCondition(base_condition):
+            ...
+        case Predicate(name=name, assignment=assignment):
+            ...
+        case EqualityCondition(left_side=left_side, right_side=right_side):
+            ...
+```
+
+And _finally_, with this implementation here, we conclude our tutorial. We have extended PDDLSIM with a new PDDL feature. Naturally, for different kinds of features, possibly even more extensive, or different work, may be needed, but we hope this tutorial helps make the overall process clearer. Finally, before even considering to implement new features: consider if they are really necessary, and flesh-out most of their details. Often, a feature will first be discussed, and only once consensus will be reached, will implementation begin. The main exception to this are implementing standard PDDL features (e.g., `:existential-preconditions`).
