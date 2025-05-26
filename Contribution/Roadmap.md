@@ -1,7 +1,3 @@
-## Critical issues to be resolved for version `0.2.0`
-
-- Rework all tests in the `tests/` directory, as they are outdated, and won't even run
-
 ## Nice-to-haves
 
 - Increase code tests coverage
