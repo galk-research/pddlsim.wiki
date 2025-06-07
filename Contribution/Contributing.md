@@ -24,17 +24,7 @@ To continue, you will need to fork PDDLSIM on your account, by going to [this pa
 
 The rest of the steps here will assume you have a proper Python development environment setup. This will allow you to run tests, work on the code effectively in your code editor of choice, etc. See [Development Setup](Development-Setup) for information on setting up a development environment. 
 
-## Step 5: Run benchmarks once
-
-Before you switch to a development branch, as described below, first run the following command:
-
-```bash
-pytest --benchmark-only
-```
-
-This will create a benchmark baseline, so that you can benchmark the codebase again once you finish making your changes, to make sure performance hasn't degraded. Degraded performance isn't neccessarily a blocker, but it should still be considered.
-
-## Step 6: Create a new development branch
+## Step 5: Create a new development branch
 
 To make developing on the project simpler and more coherent, create a new branch to work on your changes in. You can do this using `git` like so:
 
@@ -44,13 +34,13 @@ git checkout -b <BRANCH_NAME>
 
 where `<BRANCH_NAME>` is the name of the branch to create. This command will create a new branch called `<BRANCH_NAME>`, and switch the worktree to it. It is good practice to name your branch based on your contribution idea, instead of giving it a meaningless name.
 
-## Step 7: Make your changes
+## Step 6: Make your changes
 
 Now, make your changes as you would do in any other project using Git. Commit often, and make commits that are as explained in [Limit your scope](#limit-your-scope), limited in scope, and "small". This doesn't mean the final contribution needs to be "small" per se, but that every single commit should be responsible for a clear, understandable change. You should ideally also name your commits meaningfully.
 
 This process again makes code reviews easier, makes it easier to split contributions (as explained in [Limit your scope](#limit-your-scope)), easier to locate bugs or other issues, etc.
 
-## Step 8: Test your changes
+## Step 7: Test your changes
 
 After making your changes, it is important to make sure the new codebase still works as intended. This means two things:
 
@@ -62,30 +52,16 @@ To ensure this, if any new APIs were added, make sure to add appropriate tests t
 - Unit tests should be located in the `tests/unit` folder, either in their own file, or in an existing file, depending on the scope and location of the API to test.
 - Integration tests should be located in the `tests/integration` folder, such that each test is in its own file.
 
-Alongside regular tests, PDDLSIM uses [`pytest-benchmark`](https://pytest-benchmark.readthedocs.io/) to run benchmarks, ensuring updates to the codebase don't cause performance degredation. These benchmarks should be located in `tests/benches`, and like unit tests, the choice of creating a new file for the benchmarks, or putting them under an existing file, will depend heavily on the scope and location of the API to be benchmarked.
+### Running the tests
 
-To create `pytest-benchmark` benchmarks, see [this page](https://pytest-benchmark.readthedocs.io/en/latest/usage.html).
-
-### Running the tests/benchmarks
-
-Once you have finished writing your tests and benchmarks, first, run all of the tests with:
+Once you have finished writing your tests, run them all with:
 
 ```bash
 pytest
 ```
+If you need to, you can also run `pytest` with custom arguments. Note however that PDDLSIM has some default CLI parameters applied, to make command simpler. You can find these in the root `pyproject.toml` file, under the `[tool.pytest.ini_options]` table.
 
-Then, run all benchmarks using:
-
-```bash
-pytest --benchmark-only
-```
-
-> [!NOTE]
-> This command will default to comparing against the previous benchmark run, which you should have run before, as described in [Step 5](#step-5-run-benchmarks-once).
-
-If you need to, you can also run `pytest` custom arguments. Note however that PDDLSIM has some default CLI parameters applied, to make command simpler. You can find these in the root `pyproject.toml` file, under the `[tool.pytest.ini_options]` table.
-
-## Step 9: Document your changes
+## Step 8: Document your changes
 
 Before submitting your contribution for review via a pull request, it is important to document them. For any new, public items you've added, make sure to add PEP-compliant docstrings. If adding features requiring a highly complicated implementation, consider also writing a page about your feature implementation in the wiki, such as the [ASP Based Successor Generation](ASP-Based-Successor-Generation) page. If adding novel PDDL features, consider adding a page to the wiki in the `Usage/PDDL Extensions` folder. If you intend to add a page to the wiki, do read the [Writing The Wiki](Writing-The-Wiki) page.
 
@@ -93,6 +69,6 @@ Before submitting your contribution for review via a pull request, it is importa
 
 You are now ready to submit a pull request for your contribution, so that it can be reviewed, and hopefully merged into the repository. First, push your local changes to your PDDLSIM fork. Then, go to [this page](https://github.com/galk-research/pddlsim/compare) to create the pull request, by setting the "compare" part, right of the arrow, to your fork's *development* branch, and then clicking "Create pull request". Once clicked, fill out the pull request's title descriptively, based on your contribution, and fill the description of the pull request based on the format there.
 
-Once you are done, simply click "Create pull request", and you're done! Your pull request will now be reviewed. In many cases, after submitting a contribution, it may require some changes. In these cases, you will be notified by the contributor assigned to your pull request, and will need to change your code. In this case, go back to [Step 7](#step-7-make-your-changes). Once you test your changes again, no need to open a pull request again. Simply push the changes to your PDDLSIM fork.
+Once you are done, simply click "Create pull request", and you're done! Your pull request will now be reviewed. In many cases, after submitting a contribution, it may require some changes. In these cases, you will be notified by the contributor assigned to your pull request, and will need to change your code. In this case, go back to [Step 6](#step-6-make-your-changes). Once you test your changes again, no need to open a pull request again. Simply push the changes to your PDDLSIM fork.
 
 Eventually, your pull request will most likely be accepted. With this, your contribution is merged, and your work is done! Thank you for taking your time to improve PDDLSIM!
