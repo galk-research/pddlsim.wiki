@@ -100,7 +100,10 @@ Of course, the main reason this problem is so simple to solve, beyond its small 
 
 First, we added the `:revealables` requirement to the problem, as we use `when` statements. Then, we moved the parts of `:init` that reveal information on the contents of certain rooms (`room-right` and `room-top`), to the `:reveals` section. Once their condition is activated, the predicates are added to the state, and become like any other predicate in the state.
 
-This means that `(at goal-switch room-top)` for example, only becomes true when `(at bob room-right)`. Furthermore, once `(at bob room-right)` no longer holds, `(at goal-switch room-top)` ceases to be true as well: the goal switch "disappears".
+This means that `(at goal-switch room-top)` for example, only becomes true when `(at bob room-top)`. Furthermore, even once `(at bob room-top)` no longer holds, `(at goal-switch room-top)` is *still* true.
+
+> [!NOTE]
+> In older, now unsupported versions of PDDLSIM (pre `0.2.0`), the semantics around revealables used to be different: the revealables would only hold as long as their `when` condition holds. To simplify the implementation, and allow for more interactions with revealables, we have since changed this behavior, to the one described above.
 
 Let's now take a look at this problem from the perspective of an agent. First, the agent would see the following problem:
 
